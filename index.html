@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر الفاصلة العائمة IEEE 754 والتمثيل الثنائي | IEEE 754 Floating Point &amp; Binary Lab</title>
+<meta name="description" content="Real IEEE 754 floating point lab: float16, bfloat16, float32, float64, exact values, ULP, rounding error, two's complement, fixed point. By Programmer Mortada.">
+<style>
+:root{--bg:#070b16;--panel:rgba(20,28,48,.72);--panel2:rgba(28,38,64,.6);--line:rgba(120,160,255,.22);--txt:#eef3ff;--mut:#9fb0d0;--cyan:#22d3ee;--vio:#a78bfa;--pink:#f472b6;--amber:#fbbf24;--green:#34d399;--red:#ef4444;--r:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -5%,rgba(124,58,237,.35),transparent 60%),radial-gradient(800px 480px at 5% 0%,rgba(34,211,238,.22),transparent 60%),var(--bg);color:var(--txt);line-height:1.55;overflow-x:hidden}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;direction:ltr;unicode-bidi:embed;word-break:break-all}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 110px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes dash{to{stroke-dashoffset:-40}}
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:14px 0;backdrop-filter:blur(14px);box-shadow:0 18px 40px rgba(0,0,0,.35);animation:rise .55s ease both}
+header.hero{text-align:center;padding:26px 16px 8px;animation:rise .5s ease both}
+.heroIcon{width:74px;height:74px;margin:0 auto;animation:floaty 4.5s ease-in-out infinite}
+h1{font-size:clamp(1.45rem,4.5vw,2.5rem);margin:10px 0 6px;background:linear-gradient(90deg,var(--cyan),var(--vio),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);max-width:820px;margin:0 auto}
+.credit{margin-top:10px;font-weight:700;color:var(--amber)}
+.langBtn{position:fixed;top:14px;inset-inline-end:14px;z-index:60;background:rgba(20,28,48,.9);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:700;transition:transform .2s}
+.langBtn:hover{transform:scale(1.06)}
+h2{margin:0 0 6px;font-size:1.25rem;display:flex;gap:10px;align-items:center}
+h2 svg{width:26px;height:26px;flex:none}
+.hint{color:var(--mut);font-size:.92rem;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px}
+.stat{background:rgba(8,12,24,.55);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:86px;transition:transform .25s,border-color .25s}
+.stat:hover{transform:translateY(-3px);border-color:var(--cyan)}
+.stat .k{color:var(--mut);font-size:.8rem;display:flex;gap:6px;align-items:center}
+.stat .v{font-weight:800;font-size:1.02rem;margin-top:5px;word-break:break-all}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;animation:pulse 1.8s infinite}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.field{flex:1 1 160px}.field label{display:block;color:var(--mut);font-size:.85rem;margin-bottom:5px}
+input,select{background:rgba(6,10,20,.8);color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:11px 12px;width:100%;font-size:1rem;transition:border-color .2s,transform .2s}
+input:focus,select:focus{outline:2px solid var(--cyan);border-color:transparent}
+button.btn{background:linear-gradient(90deg,#155e75,#6d28d9);color:#fff;border:0;border-radius:11px;padding:11px 18px;font-weight:800;cursor:pointer;transition:transform .2s,opacity .2s}
+button.btn:hover{transform:translateY(-2px)}button.btn:active{transform:scale(.97)}
+button.ghost{background:rgba(120,160,255,.12);color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:10px 14px;font-weight:700;cursor:pointer;transition:transform .2s,background .2s}
+button.ghost:hover{transform:translateY(-2px);background:rgba(120,160,255,.22)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pill{border:1px solid var(--line);background:rgba(8,12,24,.6);color:var(--mut);border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:800;transition:transform .2s,background .2s,color .2s,border-color .2s}
+.pill.on{background:linear-gradient(90deg,#155e75,#6d28d9);color:#fff;border-color:transparent;transform:scale(1.05)}
+.bits{display:flex;flex-wrap:wrap;gap:4px;direction:ltr;justify-content:center;margin:14px 0 6px}
+.bit{width:34px;height:44px;min-width:34px;border-radius:8px;border:1px solid var(--line);background:rgba(8,12,24,.7);color:var(--txt);font-family:ui-monospace,monospace;font-size:1.05rem;font-weight:800;cursor:pointer;transition:transform .15s,background .2s;padding:0}
+.bit:hover{transform:translateY(-4px) scale(1.1)}
+.bit.sign{background:rgba(244,114,182,.25);border-color:var(--pink)}
+.bit.exp{background:rgba(34,211,238,.2);border-color:var(--cyan)}
+.bit.man{background:rgba(167,139,250,.2);border-color:var(--vio)}
+.bit.one{box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;color:var(--mut);font-size:.85rem}
+table{width:100%;min-width:760px;border-collapse:collapse;font-size:.88rem}
+th,td{border-bottom:1px solid var(--line);padding:9px 7px;text-align:start;vertical-align:top}
+th{color:var(--cyan)}
+.tblWrap{overflow-x:auto}
+.barRow{display:grid;grid-template-columns:86px 1fr 130px;gap:10px;align-items:center;margin:8px 0;font-size:.85rem}
+.barTrack{direction:ltr;height:18px;background:rgba(8,12,24,.7);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.barFill{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--vio),var(--pink));transform:scaleX(0);transform-origin:left center;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.log{background:rgba(5,8,16,.75);border:1px solid var(--line);border-radius:12px;padding:10px 14px;max-height:150px;overflow:auto;font-size:.85rem;color:var(--mut)}
+.log div{padding:2px 0;border-bottom:1px dashed rgba(120,160,255,.12)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:11px}
+.kv .item{background:rgba(8,12,24,.55);border:1px solid var(--line);border-radius:12px;padding:11px}
+.kv .k{color:var(--mut);font-size:.82rem}.kv .v{font-weight:700;word-break:break-all}
+.warn{border-inline-start:4px solid var(--amber);background:rgba(251,191,36,.1);padding:10px 14px;border-radius:10px;margin-top:10px}
+.ok{border-inline-start:4px solid var(--green);background:rgba(52,211,153,.1);padding:10px 14px;border-radius:10px;margin-top:10px}
+.err{color:#fca5a5;font-weight:700}
+footer{text-align:center;color:var(--mut);padding:26px 10px}
+footer a{color:var(--cyan);text-decoration:none;font-weight:700}
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;z-index:80;width:68px;height:68px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 45%,#991b1b);box-shadow:0 12px 30px rgba(239,68,68,.45),inset 0 -8px 16px rgba(0,0,0,.35);transition:transform .25s}
+#sabBtn:hover{transform:scale(1.08)}#sabBtn:active{transform:scale(.95)}
+.eye{position:absolute;top:24px;width:15px;height:19px;background:#fff;border-radius:50%;overflow:hidden}
+.eye.l{left:16px}.eye.r{right:16px}
+.pupil{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;background:#111827;border-radius:50%;transition:transform .08s linear}
+#sabPanel{position:fixed;bottom:100px;inset-inline-end:16px;z-index:81;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100dvh - 116px));display:flex;flex-direction:column;background:rgba(13,19,36,.97);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.6);opacity:0;visibility:hidden;transform:translateY(18px) scale(.96);pointer-events:none;transition:opacity .3s,transform .3s,visibility 0s linear .3s}
+#sabPanel.open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .3s,transform .3s}
+#sabHead{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:900}
+#sabMsgs{overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px;flex:1}
+.msg{padding:9px 12px;border-radius:14px;max-width:88%;white-space:pre-wrap;word-break:break-word;font-size:.92rem;animation:rise .3s ease both}
+.msg.me{align-self:flex-end;background:linear-gradient(90deg,#155e75,#6d28d9);color:#fff}
+.msg.bot{align-self:flex-start;background:rgba(120,160,255,.14);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.chip{font-size:.8rem;border:1px solid var(--line);background:rgba(120,160,255,.1);color:var(--txt);border-radius:999px;padding:6px 11px;cursor:pointer;transition:transform .2s}
+.chip:hover{transform:translateY(-2px)}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#sabForm input{flex:1}
+@media(max-width:560px){.bit{width:28px;min-width:28px;height:40px;font-size:.95rem}.barRow{grid-template-columns:70px 1fr 96px}}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+h2 svg{transition:transform .35s ease}
+.card:hover h2 svg,.card:focus-within h2 svg{transform:rotate(-8deg) scale(1.18)}
+@keyframes slideDot{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+.slideDot{animation:slideDot 3s ease-in-out infinite}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dashCur{font-weight:900;font-size:1.05rem;background:rgba(34,211,238,.1);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<button class="langBtn" id="langBtn" aria-label="اللغة / Language">English</button>
+<div class="wrap">
+<header class="hero">
+<svg class="heroIcon" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><rect x="14" y="14" width="72" height="72" rx="16" fill="none" stroke="url(#hg)" stroke-width="5"/><circle cx="50" cy="50" r="15" fill="none" stroke="url(#hg)" stroke-width="5" stroke-dasharray="8 6" style="transform-origin:50px 50px;animation:spinSlow 9s linear infinite"/><g stroke="url(#hg)" stroke-width="5" stroke-linecap="round"><path d="M32 4v12M50 4v12M68 4v12M32 84v12M50 84v12M68 84v12M4 32h12M4 50h12M4 68h12M84 32h12M84 50h12M84 68h12"/></g></svg>
+<h1 data-ar="مختبر الفاصلة العائمة IEEE 754 والتمثيل الثنائي" data-en="IEEE 754 Floating Point &amp; Binary Lab">مختبر الفاصلة العائمة IEEE 754 والتمثيل الثنائي</h1>
+<p class="sub" data-ar="حسابات حقيقية دقيقة تماماً في متصفحك: float16 وbfloat16 وfloat32 وfloat64، القيمة المخزنة الفعلية بلا أي تقريب في العرض، خطأ التقريب وULP، العمليات، مكمّل اثنين، النقطة الثابتة Q، وترتيب البايتات." data-en="Exact real computations in your browser: float16, bfloat16, float32 and float64, the true stored value with no display rounding, rounding error and ULP, arithmetic, two's complement, Q fixed-point, and endianness.">حسابات حقيقية دقيقة تماماً في متصفحك: float16 وbfloat16 وfloat32 وfloat64، القيمة المخزنة الفعلية بلا أي تقريب في العرض، خطأ التقريب وULP، العمليات، مكمّل اثنين، النقطة الثابتة Q، وترتيب البايتات.</p>
+<div class="credit" data-ar="المبرمج مرتضى / Programmer Mortada" data-en="Programmer Mortada / المبرمج مرتضى">المبرمج مرتضى / Programmer Mortada</div>
+</header>
+
+<section class="card" id="dashSection" aria-label="لوحة التحكم">
+<h2><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" stroke-dasharray="4 3" style="animation:dash 1.6s linear infinite"/></svg><span data-ar="لوحة التحكم الحية" data-en="Live Dashboard">لوحة التحكم الحية</span></h2>
+<p class="hint" data-ar="ثمانية مؤشرات محسوبة فعلياً من القيمة والصيغة الحاليتين، تتحدث مع كل تغيير أو قلب بت." data-en="Eight indicators computed live from the current value and format, updating on every change or bit flip.">ثمانية مؤشرات محسوبة فعلياً من القيمة والصيغة الحاليتين، تتحدث مع كل تغيير أو قلب بت.</p>
+<div class="dashCur" id="dashCur" aria-live="polite"></div>
+<div class="grid" id="dash"></div>
+<h3 style="margin:18px 0 4px" data-ar="مقياس دقة التقريب عبر الصيغ (لوغاريتمي) — الشريط الأطول = خطأ أصغر = أدق" data-en="Rounding accuracy across formats (log scale) — longer bar = smaller error = more accurate">مقياس دقة التقريب عبر الصيغ (لوغاريتمي) — الشريط الأطول = خطأ أصغر = أدق</h3>
+<div id="errBars"></div>
+<h3 style="margin:18px 0 6px" data-ar="سجل الأحداث" data-en="Event log">سجل الأحداث</h3>
+<div class="log" id="log" aria-live="polite"></div>
+</section>
+
+<section class="card">
+<h2><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg><span data-ar="المحوّل الرئيسي — اضغط أي بت لقلبه" data-en="Main converter — click any bit to flip it">المحوّل الرئيسي — اضغط أي بت لقلبه</span></h2>
+<p class="hint" data-ar="أدخل قيمة عشرية مثل 0.1 أو ‎-3.14 أو 1e30 أو inf أو ‎-inf أو nan، واختر الصيغة. كل النتائج تُحسب بدقة كاملة (BigInt) لا بتقريب العرض." data-en="Enter a decimal such as 0.1, -3.14, 1e30, inf, -inf or nan, and pick a format. Everything is computed exactly (BigInt), never display-rounded.">أدخل قيمة عشرية مثل 0.1 أو ‎-3.14 أو 1e30 أو inf أو ‎-inf أو nan، واختر الصيغة. كل النتائج تُحسب بدقة كاملة (BigInt) لا بتقريب العرض.</p>
+<p class="hint" data-ar="مصطلحات: ULP هي المسافة بين قيمتين متجاورتين قابلتين للتمثيل عند مقياس قيمتك. المانتيسا (Mantissa) هي الجزء الكسري المخزن، مع بت ضمني 1 للقيم الطبيعية. إبسيلون (epsilon) هي ULP عند 1.0 أي الفرق بين 1 والقيمة التالية فوقها." data-en="Terms: ULP is the gap between adjacent representable values at your magnitude. The mantissa is the stored fraction, with an implicit leading 1 for normal values. Epsilon is the ULP at 1.0, the gap between 1 and the next value above it.">مصطلحات: ULP هي المسافة بين قيمتين متجاورتين قابلتين للتمثيل عند مقياس قيمتك. المانتيسا (Mantissa) هي الجزء الكسري المخزن، مع بت ضمني 1 للقيم الطبيعية. إبسيلون (epsilon) هي ULP عند 1.0 أي الفرق بين 1 والقيمة التالية فوقها.</p>
+<div class="row">
+<div class="field"><label for="decIn" data-ar="القيمة العشرية" data-en="Decimal value">القيمة العشرية</label><input id="decIn" class="mono" value="0.1" inputmode="text" autocomplete="off"></div>
+<button class="btn" id="goBtn" data-ar="حوّل" data-en="Convert">حوّل</button>
+<button class="ghost" id="copyBits" data-ar="نسخ البتات" data-en="Copy bits">نسخ البتات</button>
+<button class="ghost" id="copyHex" data-ar="نسخ Hex" data-en="Copy hex">نسخ Hex</button>
+<span id="copyMsg" aria-live="polite" style="font-weight:800;color:var(--green)"></span>
+</div>
+<div class="pills" id="fmtPills" role="group" aria-label="الصيغة"></div>
+<div class="warn" id="convWarn" role="alert" style="display:none"></div>
+<div class="err" id="decErr" role="alert" aria-live="assertive"></div>
+<div class="bits" id="bits"></div>
+<div class="legend"><span><span class="dot" style="background:#f472b6"></span> <span data-ar="الإشارة" data-en="Sign">الإشارة</span></span><span><span class="dot" style="background:#22d3ee"></span> <span data-ar="الأس" data-en="Exponent">الأس</span></span><span><span class="dot" style="background:#a78bfa"></span> <span data-ar="المانتيسا" data-en="Mantissa">المانتيسا</span></span></div>
+<div class="kv" id="detail" style="margin-top:14px"></div>
+<div class="row" dir="ltr" style="margin-top:14px">
+<button class="ghost" id="prevBtn">⬅ <span class="mono">nextDown</span></button>
+<button class="ghost" id="nextBtn"><span class="mono">nextUp</span> ➡</button>
+</div>
+<h3 style="margin:20px 0 6px" data-ar="التحويل العكسي: Hex أو بتات" data-en="Reverse: hex or bits">التحويل العكسي: Hex أو بتات</h3>
+<div class="row">
+<div class="field"><label for="hexIn">Hex</label><input id="hexIn" class="mono" placeholder="0x3DCCCCCD" autocomplete="off"></div>
+<button class="ghost" id="hexBtn" data-ar="من Hex" data-en="From hex">من Hex</button>
+<div class="field"><label for="bitsIn" data-ar="بتات (0/1)" data-en="Bits (0/1)">بتات (0/1)</label><input id="bitsIn" class="mono" placeholder="00111101110011001100110011001101" autocomplete="off"></div>
+<button class="ghost" id="bitsBtn" data-ar="من البتات" data-en="From bits">من البتات</button>
+</div>
+<div class="err" id="revErr" role="alert" aria-live="assertive"></div>
+<h3 style="margin:20px 0 4px" data-ar="عيّنات جاهزة (تُحسب فعلياً عند الضغط)" data-en="Preset samples (computed live on click)">عيّنات جاهزة (تُحسب فعلياً عند الضغط)</h3>
+<div class="samples" id="samples"></div>
+</section>
+
+<section class="card">
+<h2><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/><circle class="slideDot" cx="8" cy="6" r="2" fill="#f472b6"/></svg><span data-ar="مقارنة الصيغ الأربع لنفس القيمة" data-en="All four formats for the same value">مقارنة الصيغ الأربع لنفس القيمة</span></h2>
+<div class="tblWrap"><table id="cmpTable"></table></div>
+<div class="row" style="margin-top:12px">
+<button class="ghost" id="expJson" data-ar="تصدير JSON" data-en="Export JSON">تصدير JSON</button>
+<button class="ghost" id="expCsv" data-ar="تصدير CSV" data-en="Export CSV">تصدير CSV</button>
+</div>
+</section>
+
+<section class="card">
+<h2><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M12 5v14M5 12h14M6 19h12"/></svg><span data-ar="عمليات حسابية حقيقية وكشف فقدان الدقة" data-en="Real arithmetic &amp; precision-loss detection">عمليات حسابية حقيقية وكشف فقدان الدقة</span></h2>
+<p class="hint" data-ar="تُخزَّن a وb بالصيغة المختارة أعلاه، تُحسب العملية بدقة كاملة، ثم تُقرَّب النتيجة للصيغة وتُقارن بالحساب الدقيق. جرّب 1e16 + 1 في float64." data-en="a and b are stored in the format chosen above, the operation is computed exactly, then rounded to the format and compared with the exact result. Try 1e16 + 1 in float64.">تُخزَّن a وb بالصيغة المختارة أعلاه، تُحسب العملية بدقة كاملة، ثم تُقرَّب النتيجة للصيغة وتُقارن بالحساب الدقيق. جرّب 1e16 + 1 في float64.</p>
+<div class="row">
+<div class="field"><label for="aIn">a</label><input id="aIn" class="mono" value="1e16"></div>
+<div class="field" style="flex:0 1 110px"><label for="opSel" data-ar="العملية" data-en="Operation">العملية</label><select id="opSel"><option value="+">+</option><option value="-">−</option><option value="*">×</option><option value="/">÷</option></select></div>
+<div class="field"><label for="bIn">b</label><input id="bIn" class="mono" value="1"></div>
+<button class="btn" id="arithBtn" data-ar="احسب" data-en="Compute">احسب</button>
+</div>
+<div id="arithOut" style="margin-top:12px"></div>
+</section>
+
+<section class="card">
+<h2><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 6v12M16 6v12"/></svg><span data-ar="مكمّل اثنين Two's Complement" data-en="Two's Complement">مكمّل اثنين Two's Complement</span></h2>
+<p class="hint" data-ar="مكمّل اثنين هو طريقة تخزين الأعداد الصحيحة الموقعة: البت الأعلى هو الإشارة، والقيمة السالبة تُحسب بقلب البتات ثم إضافة 1. المدى بعرض w بت هو من ‎-2^(w-1) إلى ‎2^(w-1)-1، وما خرج عنه يلتف (wrap) إلى الطرف الآخر، وتجاوز الجمع يحدث عند جمع عددين بنفس الإشارة وخرجت النتيجة عن المدى." data-en="Two's complement stores signed integers: the top bit is the sign, and a negative value is formed by flipping the bits and adding 1. With w bits the range is -2^(w-1) to 2^(w-1)-1; values outside wrap to the other end, and addition overflow happens when two same-sign numbers sum outside the range.">مكمّل اثنين هو طريقة تخزين الأعداد الصحيحة الموقعة: البت الأعلى هو الإشارة، والقيمة السالبة تُحسب بقلب البتات ثم إضافة 1. المدى بعرض w بت هو من ‎-2^(w-1) إلى ‎2^(w-1)-1، وما خرج عنه يلتف (wrap) إلى الطرف الآخر، وتجاوز الجمع يحدث عند جمع عددين بنفس الإشارة وخرجت النتيجة عن المدى.</p>
+<div class="row">
+<div class="field"><label for="tcIn" data-ar="عدد صحيح" data-en="Integer">عدد صحيح</label><input id="tcIn" class="mono" value="-42"></div>
+<div class="field" style="flex:0 1 130px"><label for="tcW" data-ar="عرض البتات" data-en="Bit width">عرض البتات</label><select id="tcW"><option>8</option><option>16</option><option selected>32</option><option>64</option></select></div>
+<div class="field"><label for="tcAdd" data-ar="اجمع مع (لفحص التجاوز)" data-en="Add (overflow check)">اجمع مع (لفحص التجاوز)</label><input id="tcAdd" class="mono" value="100"></div>
+<button class="btn" id="tcBtn" data-ar="حوّل" data-en="Convert">حوّل</button>
+</div>
+<div id="tcOut" style="margin-top:12px"></div>
+</section>
+
+<section class="card">
+<h2><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M3 17c4-8 8-8 9 0s5 8 9 0"/></svg><span data-ar="النقطة الثابتة Fixed-Point ‏Qm.n" data-en="Fixed-Point Qm.n">النقطة الثابتة Fixed-Point ‏Qm.n</span></h2>
+<p class="hint" data-ar="صيغة موقّعة: بت إشارة + m بتاً للجزء الصحيح + n بتاً للكسري (المجموع 1+m+n). التحويل ذهاباً وإياباً مع الخطأ والمدى والدقة." data-en="Signed format: 1 sign bit + m integer bits + n fraction bits (total 1+m+n). Round-trip conversion with error, range and resolution.">صيغة موقّعة: بت إشارة + m بتاً للجزء الصحيح + n بتاً للكسري (المجموع 1+m+n). التحويل ذهاباً وإياباً مع الخطأ والمدى والدقة.</p>
+<div class="row">
+<div class="field"><label for="qIn" data-ar="القيمة" data-en="Value">القيمة</label><input id="qIn" class="mono" value="3.14159"></div>
+<div class="field" style="flex:0 1 100px"><label for="qM">m</label><input id="qM" class="mono" type="number" value="7" min="0" max="31"></div>
+<div class="field" style="flex:0 1 100px"><label for="qN">n</label><input id="qN" class="mono" type="number" value="8" min="0" max="32"></div>
+<button class="btn" id="qBtn" data-ar="حوّل" data-en="Convert">حوّل</button>
+</div>
+<div id="qOut" style="margin-top:12px"></div>
+</section>
+
+<section class="card">
+<h2><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span data-ar="ترتيب البايتات Endianness" data-en="Endianness">ترتيب البايتات Endianness</span></h2>
+<p class="hint" data-ar="بايتات القيمة الحالية بالصيغة الحالية كما تُخزَّن في الذاكرة. Big-endian يضع البايت الأكثر أهمية أولاً (كما في الشبكات)، وLittle-endian يضع البايت الأقل أهمية أولاً (كما في معالجات x86 وARM غالباً) — نفس البتات، ترتيب بايتات معكوس فقط." data-en="Bytes of the current value in the current format, as stored in memory. Big-endian stores the most significant byte first (as in networking); little-endian stores the least significant byte first (typical x86/ARM) — same bits, only the byte order is reversed.">بايتات القيمة الحالية بالصيغة الحالية كما تُخزَّن في الذاكرة. Big-endian يضع البايت الأكثر أهمية أولاً (كما في الشبكات)، وLittle-endian يضع البايت الأقل أهمية أولاً (كما في معالجات x86 وARM غالباً) — نفس البتات، ترتيب بايتات معكوس فقط.</p>
+<div class="kv" id="endianOut"></div>
+</section>
+
+<footer>
+<div style="font-weight:900;color:var(--txt)" data-ar="المبرمج مرتضى / Programmer Mortada" data-en="Programmer Mortada / المبرمج مرتضى">المبرمج مرتضى / Programmer Mortada</div>
+<div style="margin-top:8px">
+<span data-ar="إنستغرام:" data-en="Instagram:">إنستغرام:</span> <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a>
+· <span data-ar="هاتف:" data-en="Phone:">هاتف:</span> <a href="tel:+17633422732" class="mono">+17633422732</a>
+· <a href="tel:+447576061496" class="mono">+447576061496</a>
+</div>
+<div style="margin-top:6px;font-size:.85rem" data-ar="كل الحسابات تجري محلياً في متصفحك بدقة كاملة." data-en="All computation runs locally in your browser, exactly.">كل الحسابات تجري محلياً في متصفحك بدقة كاملة.</div>
+</footer>
+</div>
+
+<button id="sabBtn" aria-label="صابونة AI" aria-haspopup="dialog" aria-expanded="false" aria-controls="sabPanel"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" role="dialog" aria-modal="false" aria-label="صابونة AI" aria-hidden="true" inert>
+<div id="sabHead"><span data-ar="صابونة AI" data-en="Sabouna AI">صابونة AI</span><button class="ghost" id="sabClose" style="padding:4px 12px" aria-label="إغلاق صابونة AI">✕</button></div>
+<div id="sabMsgs"></div>
+<div class="chips" id="sabChips"></div>
+<form id="sabForm"><label class="srOnly" for="sabIn" data-ar="رسالتك إلى صابونة AI" data-en="Your message to Sabouna AI">رسالتك إلى صابونة AI</label><input id="sabIn" autocomplete="off"><button class="btn" type="submit" data-ar="إرسال" data-en="Send">إرسال</button></form>
+</div>
+<script>
+"use strict";
+/* ===== PURE CORE (exact BigInt arithmetic, no DOM) ===== */
+const FORMATS={
+ float16:{name:"float16",total:16,exp:5,man:10,bias:15},
+ bfloat16:{name:"bfloat16",total:16,exp:8,man:7,bias:127},
+ float32:{name:"float32",total:32,exp:8,man:23,bias:127},
+ float64:{name:"float64",total:64,exp:11,man:52,bias:1023}
+};
+const gcd=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b]}return a||1n};
+function rat(n,d){if(d<0n){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}}
+const rAdd=(a,b)=>rat(a.n*b.d+b.n*a.d,a.d*b.d);
+const rSub=(a,b)=>rat(a.n*b.d-b.n*a.d,a.d*b.d);
+const rMul=(a,b)=>rat(a.n*b.n,a.d*b.d);
+const rDiv=(a,b)=>rat(a.n*b.d,a.d*b.n);
+const rAbs=a=>({n:a.n<0n?-a.n:a.n,d:a.d});
+const rCmp=(a,b)=>{const l=a.n*b.d,r=b.n*a.d;return l<r?-1:l>r?1:0};
+/* exact decimal string of a rational whose denominator is 2^a*5^b (always true here), else long division capped */
+function ratToDecimal(r,maxFrac){
+ maxFrac=maxFrac||1200;
+ if(r.n===0n)return"0";
+ const sign=r.n<0n?"-":"";let n=r.n<0n?-r.n:r.n;const d=r.d;
+ let int=n/d,rem=n%d;
+ if(rem===0n)return sign+int.toString();
+ let frac="";
+ while(rem!==0n&&frac.length<maxFrac){rem*=10n;frac+=(rem/d).toString();rem%=d}
+ const trunc=rem!==0n;
+ frac=frac.replace(/0+$/,"");
+ return sign+int.toString()+(frac?"."+frac:"")+(trunc?"…":"");
+}
+/* scientific notation string from rational, sig significant digits, exact rounding */
+function ratToSci(r,sig,negZero){
+ sig=sig||17;
+ if(r.n===0n)return negZero?"-0":"0";
+ const sign=r.n<0n?"-":"";let n=r.n<0n?-r.n:r.n,d=r.d;
+ let e=0;
+ while(n>=d*10n){d*=10n;e++}
+ while(n<d){n*=10n;e--}
+ /* now 1<=n/d<10 */
+ let digits="";let rem=n;
+ for(let i=0;i<sig+1;i++){const q=rem/d;digits+=q.toString();rem=(rem%d)*10n}
+ let keep=digits.slice(0,sig).split("");
+ if(digits[sig]>="5"){let i=sig-1;while(i>=0&&keep[i]==="9"){keep[i]="0";i--}if(i<0){keep=["1",...keep.slice(0,sig-1)];e++}else keep[i]=String(+keep[i]+1)}
+ let s=keep.join("").replace(/0+$/,"");
+ if(s.length>1)s=s[0]+"."+s.slice(1);
+ return sign+s+"e"+(e<0?"":"+")+e;
+}
+function fmtRat(r,negZero){ /* human: plain if short, else scientific; negZero keeps -0 signed */
+ if(r.n===0n)return negZero?"-0":"0";
+ const dec=ratToDecimal(r,60);
+ const a=rAbs(r);
+ if(rCmp(a,{n:1n,d:10000n})<0||rCmp(a,{n:1000000000000000n,d:1n})>=0)return ratToSci(r,17);
+ return dec.length>34?ratToSci(r,17):dec;
+}
+/* parse decimal input -> {kind:'finite',r:rat,negZero} | {kind:'inf',sign} | {kind:'nan'} | null */
+function parseDecimal(s){
+ s=String(s).trim().toLowerCase().replace(/_/g,"");
+ if(["inf","+inf","infinity","+infinity"].includes(s))return{kind:"inf",sign:0};
+ if(["-inf","-infinity"].includes(s))return{kind:"inf",sign:1};
+ if(s==="nan"||s==="+nan")return{kind:"nan",sign:0};
+ if(s==="-nan")return{kind:"nan",sign:1};
+ const m=s.match(/^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/);
+ if(!m||(m[2]===""&&!m[3]))return null;
+ const digits=(m[2]||"")+(m[3]||"");
+ if(digits==="")return null;
+ let n=BigInt(digits);
+ let scale=(m[4]?parseInt(m[4],10):0)-(m[3]?m[3].length:0);
+ if(scale>10000)return{kind:"inf",sign:m[1]==="-"?1:0,outOfRange:true};
+ if(scale<-10000)return{kind:"finite",r:{n:0n,d:1n},negZero:m[1]==="-",outOfRange:true};
+ let r;
+ if(scale>=0)r=rat(n*(10n**BigInt(scale)),1n);else r=rat(n,10n**BigInt(-scale));
+ if(m[1]==="-")r={n:-r.n,d:r.d};
+ return{kind:"finite",r,negZero:m[1]==="-"&&n===0n};
+}
+/* floor(log2(p/q)) for positive BigInts */
+function floorLog2Rat(n,d){
+ let e=n.toString(2).length-d.toString(2).length;
+ const cmp= e>=0 ? (n < (d<<BigInt(e)) ? -1 : n > (d<<BigInt(e)) ? 1 : 0)
+                 : ((n<<BigInt(-e)) < d ? -1 : (n<<BigInt(-e)) > d ? 1 : 0);
+ if(cmp<0)e--;
+ return e;
+}
+/* round rational to integer, ties to even. r must be >=0 */
+function roundRatToInt(r){
+ let q=r.n/r.d,rem=r.n%r.d;
+ const twice=rem*2n;
+ if(twice>r.d||(twice===r.d&&(q&1n)===1n))q+=1n;
+ return q;
+}
+/* encode exact rational (or special) into format bits (BigInt), round-to-nearest-even */
+function encodeRat(r,fmt,negZero){
+ const signBit=1n<<BigInt(fmt.total-1);
+ if(r.n===0n)return negZero?signBit:0n;
+ const sign=r.n<0n?signBit:0n;
+ const a=rAbs(r);
+ const emin=1-fmt.bias, emax=fmt.bias;
+ let e=floorLog2Rat(a.n,a.d); /* 2^e <= a < 2^(e+1) */
+ if(e>emax){ /* definitely overflow (a >= 2^(emax+1)) */
+   return sign|(((1n<<BigInt(fmt.exp))-1n)<<BigInt(fmt.man));
+ }
+ if(e>=emin){
+   /* normal candidate: mantissa scaled by 2^(man-e) */
+   const shift=fmt.man-e;
+   const scaled= shift>=0? rat(a.n<<BigInt(shift),a.d) : rat(a.n,a.d<<BigInt(-shift));
+   let m=roundRatToInt(scaled);
+   if(m===(1n<<BigInt(fmt.man+1))){m>>=1n;e++}
+   if(e>emax)return sign|(((1n<<BigInt(fmt.exp))-1n)<<BigInt(fmt.man)); /* overflow to inf (RNE) */
+   const expField=BigInt(e+fmt.bias);
+   return sign|(expField<<BigInt(fmt.man))|(m-(1n<<BigInt(fmt.man)));
+ }
+ /* subnormal / zero: quantum = 2^(emin-man) */
+ const shift=fmt.man-emin;
+ const scaled=rat(a.n<<BigInt(shift),a.d);
+ let m=roundRatToInt(scaled);
+ if(m===0n)return sign;
+ if(m===(1n<<BigInt(fmt.man)))return sign|(1n<<BigInt(fmt.man)); /* rounds up to smallest normal */
+ return sign|m;
+}
+function encodeParsed(p,fmt){
+ const signBit=1n<<BigInt(fmt.total-1);
+ const expAll=((1n<<BigInt(fmt.exp))-1n)<<BigInt(fmt.man);
+ if(p.kind==="inf")return (p.sign?signBit:0n)|expAll;
+ if(p.kind==="nan")return (p.sign?signBit:0n)|expAll|(1n<<BigInt(fmt.man-1));
+ return encodeRat(p.r,fmt,p.negZero);
+}
+function decodeBits(bits,fmt){
+ const sign=Number(bits>>BigInt(fmt.total-1))&1;
+ const expField=Number((bits>>BigInt(fmt.man))&((1n<<BigInt(fmt.exp))-1n));
+ const manField=bits&((1n<<BigInt(fmt.man))-1n);
+ const maxExp=(1<<fmt.exp)-1;
+ let cls,expReal=null,mantInt=null,exp2=null,value=null; /* value = sign*mantInt*2^exp2 */
+ if(expField===maxExp){cls=manField===0n?"inf":"nan"}
+ else if(expField===0){
+   if(manField===0n)cls="zero";else cls="subnormal";
+   expReal=1-fmt.bias;mantInt=manField;exp2=expReal-fmt.man;
+ }else{
+   cls="normal";expReal=expField-fmt.bias;
+   mantInt=(1n<<BigInt(fmt.man))|manField;exp2=expReal-fmt.man;
+ }
+ if(cls!=="inf"&&cls!=="nan"){
+   let r;
+   if(exp2>=0)r=rat(mantInt<<BigInt(exp2),1n);else r=rat(mantInt,1n<<BigInt(-exp2));
+   if(sign)r={n:-r.n,d:r.d};
+   value=r;
+ }
+ return{sign,expField,manField,cls,expReal,mantInt,exp2,value,
+   implicit:cls==="normal"?"1":(cls==="subnormal"||cls==="zero"?"0":"—")};
+}
+function ulpRat(dec,fmt){
+ if(dec.cls==="inf"||dec.cls==="nan")return null;
+ const e=(dec.cls==="normal"?dec.expReal:1-fmt.bias)-fmt.man;
+ return e>=0?rat(1n<<BigInt(e),1n):rat(1n,1n<<BigInt(-e));
+}
+function nextBits(bits,fmt,dir){ /* dir +1 up, -1 down; NaN unchanged */
+ const dec=decodeBits(bits,fmt);
+ if(dec.cls==="nan")return bits;
+ const mag=bits&((1n<<BigInt(fmt.total-1))-1n);
+ const signBit=1n<<BigInt(fmt.total-1);
+ if(dir>0){
+   if(dec.sign===0)return bits+1n; /* +inf stays? bits+1 would be NaN; guard below */
+   return mag===0n?1n:bits-1n;
+ }else{
+   if(dec.sign===1)return bits+1n;
+   return mag===0n?signBit|1n:bits-1n;
+ }
+}
+function nextBitsSafe(bits,fmt,dir){
+ const dec=decodeBits(bits,fmt);
+ if(dec.cls==="inf"&&((dir>0&&dec.sign===0)||(dir<0&&dec.sign===1)))return bits;
+ return nextBits(bits,fmt,dir);
+}
+function bitsToHex(bits,fmt){return "0x"+bits.toString(16).toUpperCase().padStart(fmt.total/4,"0")}
+function bitsToStr(bits,fmt){return bits.toString(2).padStart(fmt.total,"0")}
+function epsilonRat(fmt){return rat(1n,1n<<BigInt(fmt.man))} /* ulp(1.0) */
+function maxFiniteRat(fmt){
+ const bits=(((1n<<BigInt(fmt.exp))-2n)<<BigInt(fmt.man))|((1n<<BigInt(fmt.man))-1n);
+ return decodeBits(bits,fmt).value;
+}
+function minSubnormalRat(fmt){return decodeBits(1n,fmt).value}
+function decimalDigits(fmt){return Math.floor((fmt.man+1)*Math.log10(2))} /* incl. implicit bit: float32≈7, float64≈15 */
+/* two's complement */
+function twosComplement(val,width){
+ const mod=1n<<BigInt(width);
+ const min=-(1n<<BigInt(width-1)),max=(1n<<BigInt(width-1))-1n;
+ const inRange=val>=min&&val<=max;
+ const bits=((val%mod)+mod)%mod;
+ return{bits,min,max,inRange,
+  bitStr:bits.toString(2).padStart(width,"0"),
+  hex:"0x"+bits.toString(16).toUpperCase().padStart(Math.ceil(width/4),"0")};
+}
+function tcAddOverflow(a,b,width){
+ const min=-(1n<<BigInt(width-1)),max=(1n<<BigInt(width-1))-1n;
+ const sum=a+b;
+ return{sum,overflow:sum<min||sum>max,wrapped:twosComplement(sum,width)};
+}
+/* signed Qm.n : total 1+m+n bits */
+function fixedQ(r,m,n){
+ const total=1+m+n;
+ const scale=1n<<BigInt(n);
+ const scaled=rat(r.n*scale,r.d);
+ const neg=scaled.n<0n;
+ let q=roundRatToInt(rAbs(scaled));if(neg)q=-q;
+ const min=-(1n<<BigInt(m)),maxR=rat((1n<<BigInt(m+n))-1n,scale);
+ const tc=twosComplement(q,total);
+ const qWrapped=tc.bits>=(1n<<BigInt(total-1))?tc.bits-(1n<<BigInt(total)):tc.bits;
+ const stored=rat(qWrapped,scale); /* actual wrapped value held in the bits */
+ const err=rSub(stored,r);
+ const inRange=rCmp(r,rat(min,1n))>=0&&rCmp(r,maxR)<=0;
+ return{q,qWrapped,total,bitStr:tc.bitStr,hex:"0x"+tc.bits.toString(16).toUpperCase().padStart(Math.ceil(total/4),"0"),stored,err,min,max:maxR,
+  resolution:rat(1n,scale),inRange,overflow:!tc.inRange};
+}
+function endianBytes(bits,fmt){
+ const bytes=[];
+ for(let i=fmt.total/8-1;i>=0;i--)bytes.push(Number((bits>>BigInt(i*8))&255n));
+ const hx=b=>b.toString(16).toUpperCase().padStart(2,"0");
+ return{big:bytes.map(hx),little:[...bytes].reverse().map(hx)};
+}
+/* ===== END PURE CORE ===== */
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let lang="ar", fmtKey="float32", curBits=0n, curInput=null; /* curInput: parsed decimal or null if from bits */
+const fmt=()=>FORMATS[fmtKey];
+const T=(ar,en)=>lang==="ar"?ar:en;
+const logLines=[];
+function log(ar,en){
+ const time=new Date().toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB");
+ logLines.unshift({time,ar,en});if(logLines.length>40)logLines.pop();
+ renderLog();
+}
+function renderLog(){$("log").innerHTML=logLines.map(l=>"<div><span class='mono'>"+esc(l.time)+"</span> — "+esc(lang==="ar"?l.ar:l.en)+"</div>").join("")}
+function save(){
+ try{
+  const decValid=!!parseDecimal($("decIn").value);
+  localStorage.setItem("ieee754lab",JSON.stringify({lang,fmtKey,
+   dec:(curInput&&decValid)?$("decIn").value:null,hasInput:!!curInput,
+   bits:curBits.toString(),a:$("aIn").value,b:$("bIn").value,op:$("opSel").value}));
+ }catch(e){}
+}
+function clsLabel(c){return{normal:T("طبيعي normal","normal"),subnormal:T("دون طبيعي subnormal","subnormal"),zero:T("صفر zero","zero"),inf:T("لانهاية inf","infinity"),nan:"NaN"}[c]}
+function analysis(){
+ const f=fmt(),dec=decodeBits(curBits,f),ulp=ulpRat(dec,f);
+ let absErr=null,relErr=null,ulpErr=null;
+ if(curInput&&curInput.kind==="finite"&&dec.value){
+   absErr=rAbs(rSub(dec.value,curInput.r)); /* absolute error is unsigned */
+   if(curInput.r.n!==0n)relErr=rDiv(rAbs(absErr),rAbs(curInput.r));
+   if(ulp)ulpErr=rDiv(rAbs(absErr),ulp);
+ }
+ return{f,dec,ulp,absErr,relErr,ulpErr};
+}
+function exactStr(dec){
+ if(dec.cls==="inf")return dec.sign?"-inf":"inf";
+ if(dec.cls==="nan")return dec.sign?"-NaN":"NaN";
+ if(dec.cls==="zero")return dec.sign?"-0":"0";
+ return ratToDecimal(dec.value,1200);
+}
+function fmtDec(dec){return dec.value?fmtRat(dec.value,dec.sign===1&&dec.cls==="zero"):exactStr(dec)}
+function noErrReason(dec){
+ if(!curInput)return T("غير معرّف — لا مرجع عشري (المصدر بتات/Hex مباشرة)","undefined — no decimal reference (source is raw bits/hex)");
+ if(curInput.kind!=="finite")return T("غير معرّف — الإدخال "+(curInput.kind==="inf"?"∞":"NaN"),"undefined — input is "+(curInput.kind==="inf"?"∞":"NaN"));
+ if(!dec.value)return T("∞ — تجاوز إلى لانهاية","∞ — overflowed to infinity");
+ return "—";
+}
+function render(){
+ const{ f,dec,ulp,absErr,relErr,ulpErr }=analysis();
+ /* bits */
+ const bs=bitsToStr(curBits,f);
+ const fieldName=i=>i===0?T("الإشارة","sign"):(i<=f.exp?T("الأس","exponent"):T("المانتيسا","mantissa"));
+ $("bits").innerHTML=bs.split("").map((b,i)=>{
+   const cls=i===0?"sign":(i<=f.exp?"exp":"man");
+   const lbl=T("بت ","Bit ")+i+" ("+fieldName(i)+") = "+b+T(" — اضغط لقلبه"," — press to flip");
+   return "<button class='bit "+cls+(b==="1"?" one":"")+"' data-i='"+i+"' aria-pressed='"+(b==="1")+"' aria-label='"+esc(lbl)+"' title='"+esc(lbl)+"'>"+b+"</button>";
+ }).join("");
+ document.querySelectorAll(".bit").forEach(el=>el.onclick=()=>{
+   const i=+el.dataset.i;
+   curBits^=(1n<<BigInt(f.total-1-i));
+   curInput=null; /* bits are now the source: no phantom decimal-reference error */
+   log("قُلب البت رقم "+i+" → "+bitsToHex(curBits,f),"Flipped bit "+i+" → "+bitsToHex(curBits,f));
+   render();
+   const nb=document.querySelector(".bit[data-i='"+i+"']");if(nb)nb.focus();
+ });
+ /* dashboard 8 indicators */
+ const eps=epsilonRat(f);
+ $("dashCur").textContent=T("القيمة الحالية: ","Current value: ")+fmtDec(dec)+"  ·  "+T("الصيغة: ","Format: ")+fmtKey+"  ·  "+bitsToHex(curBits,f);
+ const dash=[
+  ["#22d3ee",T("القيمة الفعلية المخزنة","Actual stored value"),fmtDec(dec)],
+  ["#f472b6",T("خطأ التقريب المطلق","Absolute rounding error"),absErr?fmtRat(absErr):noErrReason(dec)],
+  ["#a78bfa","ULP",ulp?fmtRat(ulp):"—"],
+  ["#34d399",T("التصنيف","Classification"),clsLabel(dec.cls)],
+  ["#fbbf24",T("الأس الحقيقي","True exponent"),(dec.expReal===null||dec.cls==="zero")?"—":String(dec.expReal)],
+  ["#22d3ee",T("الدقة (أرقام عشرية)","Precision (decimal digits)"),"≈ "+decimalDigits(f)],
+  ["#f472b6","Epsilon ε = ulp(1)",fmtRat(eps)],
+  ["#a78bfa",T("المدى (أكبر قيمة منتهية)","Range (max finite)"),fmtRat(maxFiniteRat(f))]
+ ];
+ $("dash").innerHTML=dash.map(d=>"<div class='stat'><div class='k'><span class='dot' style='background:"+d[0]+"'></span>"+esc(d[1])+"</div><div class='v mono'>"+esc(d[2])+"</div></div>").join("");
+ /* detail */
+ const nextU=decodeBits(nextBitsSafe(curBits,f,1),f),nextD=decodeBits(nextBitsSafe(curBits,f,-1),f);
+ const items=[
+  [T("البتات","Bits"),bs],
+  ["Hex",bitsToHex(curBits,f)],
+  [T("القيمة الفعلية الدقيقة تماماً","Exact stored value"),exactStr(dec)],
+  [T("القيمة بصيغة علمية","Scientific"),dec.value?ratToSci(dec.value,17,dec.sign===1&&dec.cls==="zero"):exactStr(dec)],
+  [T("الإشارة","Sign"),dec.sign?"1 (−)":"0 (+)"],
+  [T("حقل الأس (منحاز)","Exponent field (biased)"),dec.expField+"  (bias "+f.bias+")"],
+  [T("الأس الحقيقي","True exponent"),(dec.expReal===null||dec.cls==="zero")?"—":String(dec.expReal)],
+  [T("المانتيسا","Mantissa")+" ("+T("بت ضمني","implicit bit")+" "+dec.implicit+")",dec.manField.toString(2).padStart(f.man,"0")],
+  [T("التصنيف","Classification"),clsLabel(dec.cls)],
+  ["ULP "+T("عند هذه القيمة","at this value"),ulp?fmtRat(ulp):"—"],
+  [T("خطأ التقريب المطلق","Absolute error"),absErr?ratToSci(absErr,10):noErrReason(dec)],
+  [T("خطأ التقريب النسبي","Relative error"),relErr?ratToSci(relErr,10):noErrReason(dec)],
+  [T("الخطأ بوحدة ULP","Error in ULPs"),ulpErr?fmtRat(ulpErr):noErrReason(dec)],
+  ["nextUp",fmtDec(nextU)],
+  ["nextDown",fmtDec(nextD)],
+  [T("أصغر subnormal موجب","Smallest positive subnormal"),fmtRat(minSubnormalRat(f))]
+ ];
+ $("detail").innerHTML=items.map(it=>"<div class='item'><div class='k'>"+esc(it[0])+"</div><div class='v mono'>"+esc(it[1])+"</div></div>").join("");
+ const cw=$("convWarn");let cwMsg="";
+ if(curInput&&curInput.kind==="finite"&&curInput.r.n!==0n&&dec.cls==="inf")
+   cwMsg=T("⚠ تجاوز (overflow): القيمة أكبر من مدى "+fmtKey+" فقُرّبت إلى لانهاية ∞.","⚠ Overflow: the value exceeds the "+fmtKey+" range and rounded to infinity ∞.");
+ else if(curInput&&curInput.kind==="finite"&&curInput.r.n!==0n&&dec.cls==="zero")
+   cwMsg=T("⚠ نقصان (underflow): القيمة أصغر من أصغر subnormal في "+fmtKey+" فقُرّبت إلى صفر.","⚠ Underflow: the value is smaller than the smallest "+fmtKey+" subnormal and rounded to zero.");
+ else if(curInput&&curInput.outOfRange)
+   cwMsg=T("⚠ القيمة خارج الحد المدعوم للأس، فعوملت كلانهاية/صفر حسب اتجاهها.","⚠ Exponent beyond the supported limit; treated as infinity/zero by direction.");
+ cw.textContent=cwMsg;cw.style.display=cwMsg?"block":"none";
+ renderCompare();renderEndian();save();
+}
+function compareRows(){
+ const rows=[];
+ const p=curInput&&curInput.kind==="finite"?curInput:(curInput||null);
+ for(const key of Object.keys(FORMATS)){
+   const f=FORMATS[key];
+   let bits;
+   if(key===fmtKey)bits=curBits; /* current row matches current bits exactly, incl. NaN payload/sign */
+   else if(p)bits=encodeParsed(p,f);
+   else{ /* derive from current exact value */
+     const d=decodeBits(curBits,fmt());
+     bits=d.value?encodeRat(d.value,f,d.sign===1&&d.cls==="zero"):encodeParsed({kind:d.cls==="nan"?"nan":"inf",sign:d.sign},f);
+   }
+   const dec=decodeBits(bits,f),ulp=ulpRat(dec,f);
+   let absErr=null,relErr=null;
+   if(p&&p.kind==="finite"&&dec.value){absErr=rAbs(rSub(dec.value,p.r));if(p.r.n!==0n)relErr=rDiv(absErr,rAbs(p.r))}
+   if(key===fmtKey&&!p){absErr=null;relErr=null} /* bits source: no decimal reference */
+   rows.push({key,f,bits,dec,ulp,absErr,relErr});
+ }
+ return rows;
+}
+function renderCompare(){
+ const rows=compareRows();
+ const head=[T("الصيغة","Format"),T("البتات","Bits"),"Hex",T("القيمة الفعلية","Actual value"),T("الخطأ المطلق","Abs. error"),"ULP"];
+ $("cmpTable").innerHTML="<caption class='srOnly'>"+esc(T("مقارنة الصيغ الأربع","Four-format comparison"))+"</caption><tr>"+head.map(h=>"<th scope='col'>"+esc(h)+"</th>").join("")+"</tr>"+
+  rows.map(r=>"<tr"+(r.key===fmtKey?" style='background:rgba(34,211,238,.08)'":"")+"><td scope='row'><b>"+r.key+"</b></td><td class='mono'>"+bitsToStr(r.bits,r.f)+"</td><td class='mono'>"+bitsToHex(r.bits,r.f)+"</td><td class='mono'>"+esc(fmtDec(r.dec))+"</td><td class='mono'>"+(r.absErr?esc(ratToSci(r.absErr,6)):esc(r.dec.cls==="inf"&&curInput&&curInput.kind==="finite"?"∞":noErrReason(r.dec)))+"</td><td class='mono'>"+(r.ulp?esc(fmtRat(r.ulp)):"—")+"</td></tr>").join("");
+ /* error bars (log scale): width from -log10(relErr), capped */
+ const barData=rows.map(r=>{
+   let w=0,label=noErrReason(r.dec);
+   if(r.relErr){
+     if(r.relErr.n===0n){w=100;label="0"} /* exact: longest bar */
+     else{const approx=Number(ratToSci(r.relErr,6));const lg=-Math.log10(approx);w=Math.max(3,Math.min(100,lg/17*100));label=ratToSci(r.relErr,3)}
+   }else if(r.absErr&&r.absErr.n===0n){w=100;label="0"}
+   else if(r.dec.cls==="inf"&&curInput&&curInput.kind==="finite")label="∞";
+   return{key:r.key,w,label};
+ });
+ $("errBars").innerHTML=barData.map(b=>"<div class='barRow'><span class='mono'>"+b.key+"</span><div class='barTrack'><div class='barFill' data-w='"+b.w+"'></div></div><span class='mono'>"+esc(b.label)+"</span></div>").join("");
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   document.querySelectorAll("#errBars .barFill").forEach(el=>{el.style.transform="scaleX("+(+el.dataset.w/100)+")"});
+ }));
+ return rows;
+}
+function renderEndian(){
+ const e=endianBytes(curBits,fmt());
+ $("endianOut").innerHTML=
+  "<div class='item'><div class='k'>Big-endian</div><div class='v mono'>"+e.big.join(" ")+"</div></div>"+
+  "<div class='item'><div class='k'>Little-endian</div><div class='v mono'>"+e.little.join(" ")+"</div></div>"+
+  "<div class='item'><div class='k'>"+esc(T("عدد البايتات","Byte count"))+"</div><div class='v mono'>"+(fmt().total/8)+"</div></div>";
+}
+function convertFromDecimal(announce){
+ const p=parseDecimal($("decIn").value);
+ if(!p){$("decErr").textContent=T("قيمة غير صالحة — جرّب 0.1 أو -3.14 أو 1e30 أو inf أو nan. النتائج المعروضة للقيمة السابقة.","Invalid value — try 0.1, -3.14, 1e30, inf or nan. Shown results are for the previous value.");$("decIn").setAttribute("aria-invalid","true");return false}
+ $("decErr").textContent="";$("decIn").removeAttribute("aria-invalid");
+ curInput=p;curBits=encodeParsed(p,fmt());
+ if(announce!==false)log("حُوّلت "+$("decIn").value+" إلى "+fmtKey+" = "+bitsToHex(curBits,fmt()),"Converted "+$("decIn").value+" to "+fmtKey+" = "+bitsToHex(curBits,fmt));
+ render();return true;
+}
+function updatePlaceholders(){
+ const f=fmt(),ex=encodeRat(rat(1n,10n),f,false);
+ $("hexIn").placeholder=bitsToHex(ex,f);
+ $("bitsIn").placeholder=bitsToStr(ex,f);
+}
+function renderPills(){
+ $("fmtPills").innerHTML=Object.keys(FORMATS).map(k=>"<button class='pill"+(k===fmtKey?" on":"")+"' data-k='"+k+"' aria-pressed='"+(k===fmtKey)+"'>"+k+"</button>").join("");
+ updatePlaceholders();
+ document.querySelectorAll("#fmtPills .pill").forEach(el=>el.onclick=()=>{
+   const old=decodeBits(curBits,fmt());
+   fmtKey=el.dataset.k;renderPills();
+   if(curInput)curBits=encodeParsed(curInput,fmt());
+   else if(old.value)curBits=encodeRat(old.value,fmt(),old.sign===1&&old.cls==="zero");
+   else curBits=encodeParsed({kind:old.cls==="nan"?"nan":"inf",sign:old.sign},fmt());
+   log("بُدّلت الصيغة إلى "+fmtKey,"Switched format to "+fmtKey);
+   render();
+   const np=document.querySelector("#fmtPills .pill[data-k='"+fmtKey+"']");if(np)np.focus();
+ });
+}
+const SAMPLES=[
+ {ar:"0.1 الشهيرة",en:"Famous 0.1",v:"0.1",f:"float32"},
+ {ar:"1.0",en:"1.0",v:"1",f:"float32"},
+ {ar:"أصغر subnormal ‏float32",en:"Smallest float32 subnormal",v:"1.401298464324817e-45",f:"float32"},
+ {ar:"أكبر float32",en:"Largest float32",v:"3.4028234663852886e38",f:"float32"},
+ {ar:"Epsilon آلة float64 ‏(1+ε)",en:"float64 machine epsilon (1+ε)",v:"1.0000000000000002",f:"float64"},
+ {ar:"π في float64",en:"π in float64",v:"3.141592653589793",f:"float64"},
+ {ar:"-0",en:"-0",v:"-0",f:"float32"},
+ {ar:"inf",en:"inf",v:"inf",f:"float32"},
+ {ar:"أصغر subnormal ‏float16",en:"Smallest float16 subnormal",v:"5.960464477539063e-8",f:"float16"},
+ {ar:"1e30 في bfloat16",en:"1e30 in bfloat16",v:"1e30",f:"bfloat16"}
+];
+function renderSamples(){
+ $("samples").innerHTML=SAMPLES.map((s,i)=>"<button class='ghost' data-i='"+i+"'>"+esc(lang==="ar"?s.ar:s.en)+"</button>").join("");
+ document.querySelectorAll("#samples button").forEach(el=>el.onclick=()=>{
+   const s=SAMPLES[+el.dataset.i];
+   fmtKey=s.f;renderPills();$("decIn").value=s.v;
+   log("عيّنة: "+s.ar,"Sample: "+s.en);
+   convertFromDecimal(false);
+ });
+}
+/* arithmetic */
+function doArith(announce){
+ const f=fmt(),pa=parseDecimal($("aIn").value),pb=parseDecimal($("bIn").value),op=$("opSel").value;
+ const out=$("arithOut");
+ if(!pa||!pb){out.innerHTML="<div class='warn' role='alert'>"+esc(T("أدخل قيمتين صالحتين لـ a وb (تقبل inf وnan أيضاً).","Enter valid a and b values (inf and nan are accepted too)."))+"</div>";return}
+ const bitsA=encodeParsed(pa,f),bitsB=encodeParsed(pb,f);
+ const dA=decodeBits(bitsA,f),dB=decodeBits(bitsB,f);
+ const va=dA.value,vb=dB.value;
+ const notes=[];
+ if(pa.kind==="finite"&&pa.r.n!==0n&&dA.cls==="zero")notes.push(T("تنبيه: a قُرّبت إلى صفر عند تخزينها في "+fmtKey+" (underflow).","Note: a rounded to zero when stored in "+fmtKey+" (underflow)."));
+ if(pb.kind==="finite"&&pb.r.n!==0n&&dB.cls==="zero")notes.push(T("تنبيه: b قُرّبت إلى صفر عند تخزينها في "+fmtKey+" (underflow) — فالقسمة عليها قسمة على صفر فعلياً.","Note: b rounded to zero when stored in "+fmtKey+" (underflow) — dividing by it is really dividing by zero."));
+ if(pa.kind==="finite"&&dA.cls==="inf")notes.push(T("تنبيه: a تجاوزت مدى "+fmtKey+" وخُزّنت لانهاية ∞.","Note: a overflowed "+fmtKey+" and was stored as infinity ∞."));
+ if(pb.kind==="finite"&&dB.cls==="inf")notes.push(T("تنبيه: b تجاوزت مدى "+fmtKey+" وخُزّنت لانهاية ∞.","Note: b overflowed "+fmtKey+" and was stored as infinity ∞."));
+ /* IEEE 754 result descriptor: {kind:'finite',r,negZero}|{kind:'inf',sign}|{kind:'nan',sign} */
+ const sgn=d=>d.sign, isZ=d=>d.cls==="zero", isI=d=>d.cls==="inf", isN=d=>d.cls==="nan";
+ let res,divZero=false;
+ if(isN(dA)||isN(dB))res={kind:"nan",sign:0};
+ else if(op==="+"||op==="-"){
+   const sb=op==="-"?(sgn(dB)^1):sgn(dB);
+   if(isI(dA)&&isI(dB))res=sgn(dA)===sb?{kind:"inf",sign:sgn(dA)}:{kind:"nan",sign:0};
+   else if(isI(dA))res={kind:"inf",sign:sgn(dA)};
+   else if(isI(dB))res={kind:"inf",sign:sb};
+   else{const exact=op==="+"?rAdd(va,vb):rSub(va,vb);
+     const negZero=exact.n===0n&&sgn(dA)===1&&sb===1; /* -0 + -0 = -0; mixed zeros = +0 */
+     res={kind:"finite",r:exact,negZero};}
+ }
+ else if(op==="*"){
+   const sz=sgn(dA)^sgn(dB);
+   if((isI(dA)&&isZ(dB))||(isZ(dA)&&isI(dB)))res={kind:"nan",sign:0};
+   else if(isI(dA)||isI(dB))res={kind:"inf",sign:sz};
+   else{const exact=rMul(va,vb);res={kind:"finite",r:exact,negZero:exact.n===0n&&sz===1};}
+ }
+ else{ /* division */
+   const sz=sgn(dA)^sgn(dB);
+   if((isZ(dA)&&isZ(dB))||(isI(dA)&&isI(dB)))res={kind:"nan",sign:0};
+   else if(isZ(dB)){res={kind:"inf",sign:sz};divZero=true;}
+   else if(isI(dA))res={kind:"inf",sign:sz};
+   else if(isI(dB))res={kind:"finite",r:{n:0n,d:1n},negZero:sz===1};
+   else{const exact=rDiv(va,vb);res={kind:"finite",r:exact,negZero:exact.n===0n&&sz===1};}
+ }
+ const bitsR=encodeParsed(res,f),decR=decodeBits(bitsR,f);
+ const exactFinite=res.kind==="finite"?res.r:null;
+ const err=(exactFinite&&decR.value)?rAbs(rSub(decR.value,exactFinite)):null;
+ const rel=(err&&exactFinite.n!==0n)?rDiv(err,rAbs(exactFinite)):null;
+ const overflow=!!exactFinite&&decR.cls==="inf";
+ const underflow=!!exactFinite&&exactFinite.n!==0n&&decR.cls==="zero";
+ const subNote=!!exactFinite&&exactFinite.n!==0n&&decR.cls==="subnormal";
+ let lost=false;
+ if((op==="+"||op==="-")&&exactFinite&&decR.value&&vb&&vb.n!==0n){
+   const other=op==="+"?vb:{n:-vb.n,d:vb.d};
+   lost=(rCmp(decR.value,va)===0&&rCmp(exactFinite,va)!==0)||(rCmp(decR.value,other)===0&&rCmp(exactFinite,other)!==0);
+ }
+ const cancel=(op==="+"||op==="-")&&exactFinite&&exactFinite.n!==0n&&err&&err.n!==0n&&va&&va.n!==0n&&rCmp(rAbs(exactFinite),rMul(rAbs(va),{n:1n,d:1000000n}))<0;
+ let exactStr2,exactLabel=T("النتيجة الدقيقة (كاملة)","Exact result (full)");
+ if(res.kind==="inf")exactStr2=(res.sign?"-":"")+"∞";
+ else if(res.kind==="nan")exactStr2="NaN";
+ else{exactStr2=res.r.n===0n?(res.negZero?"-0":"0"):ratToDecimal(res.r,1200);
+   if(exactStr2.includes("…"))exactLabel=T("النتيجة الدقيقة (مختصرة — أطول من 1200 خانة كسرية)","Exact result (truncated — over 1200 fractional digits)");}
+ const rows=[
+  ["a ("+fmtKey+")",fmtDec(dA)+"  ·  "+bitsToHex(bitsA,f)],
+  ["b ("+fmtKey+")",fmtDec(dB)+"  ·  "+bitsToHex(bitsB,f)],
+  [exactLabel,exactStr2],
+  [T("النتيجة المخزنة","Stored result"),fmtDec(decR)+"  ·  "+bitsToHex(bitsR,f)],
+  [T("بتات النتيجة","Result bits"),bitsToStr(bitsR,f)],
+  [T("خطأ التقريب المطلق","Absolute rounding error"),err?ratToSci(err,10):(overflow?"∞":T("غير معرّف (نتيجة غير منتهية)","undefined (non-finite result)"))],
+  [T("الخطأ النسبي","Relative error"),rel?ratToSci(rel,10):(overflow?"∞":T("غير معرّف","undefined"))]
+ ];
+ let html="<div class='kv'>"+rows.map(r=>"<div class='item'><div class='k'>"+esc(r[0])+"</div><div class='v mono'>"+esc(r[1])+"</div></div>").join("")+"</div>";
+ notes.forEach(n=>{html+="<div class='warn'>⚠ "+esc(n)+"</div>"});
+ if(divZero)html+="<div class='warn'>⚠ "+esc(T("قسمة على صفر: النتيجة ±∞ بإشارة المعاملين حسب IEEE 754.","Division by zero: result is ±∞ with the operands' sign, per IEEE 754."))+"</div>";
+ if(res.kind==="nan")html+="<div class='warn'>⚠ "+esc(T("النتيجة NaN حسب IEEE 754 (عملية غير معرّفة مثل 0/0 أو ∞−∞ أو 0×∞).","Result is NaN per IEEE 754 (undefined operation such as 0/0, ∞−∞, or 0×∞)."))+"</div>";
+ if(overflow)html+="<div class='warn'>⚠ "+esc(T("تجاوز (overflow): النتيجة الدقيقة منتهية لكنها أكبر من مدى "+fmtKey+" فقُرّبت إلى لانهاية ∞.","Overflow: the exact result is finite but exceeds the "+fmtKey+" range, so it rounded to infinity ∞."))+"</div>";
+ if(underflow)html+="<div class='warn'>⚠ "+esc(T("نقصان (underflow): النتيجة الدقيقة غير صفرية لكنها أصغر من أصغر subnormal فقُرّبت إلى صفر.","Underflow: the exact result is non-zero but smaller than the smallest subnormal, so it rounded to zero."))+"</div>";
+ if(subNote)html+="<div class='warn'>⚠ "+esc(T("النتيجة subnormal: دقة مخفّضة قرب الصفر.","Subnormal result: reduced precision near zero."))+"</div>";
+ if(lost)html+="<div class='warn'>⚠ "+esc(T("فقدان دقة كامل: مساهمة أحد المعاملين ضاعت تماماً لأنها أصغر من نصف ULP عند الآخر.","Total precision loss: one operand's contribution vanished entirely, being smaller than half an ULP at the other."))+"</div>";
+ if(cancel)html+="<div class='warn'>⚠ "+esc(T("إلغاء كارثي محتمل: النتيجة أصغر بكثير من المعاملين مع خطأ غير صفري، فتضيع أرقام معنوية كثيرة.","Possible catastrophic cancellation: the result is far smaller than the operands with non-zero error, losing many significant digits."))+"</div>";
+ if(!notes.length&&!divZero&&res.kind!=="nan"&&!overflow&&!underflow&&!subNote&&!lost&&!cancel)
+   html+="<div class='ok'>✓ "+esc(T("لا تجاوز ولا نقصان ولا فقدان دقة كامل ولا إلغاء كارثي في هذه العملية.","No overflow, underflow, total precision loss, or catastrophic cancellation in this operation."))+"</div>";
+ out.innerHTML=html;
+ if(announce!==false)log("عملية "+$("aIn").value+" "+op+" "+$("bIn").value+" بصيغة "+fmtKey,"Arithmetic "+$("aIn").value+" "+op+" "+$("bIn").value+" in "+fmtKey);
+ save();
+}
+/* two's complement */
+function doTC(announce){
+ const w=+$("tcW").value,out=$("tcOut");
+ if($("tcIn").value.trim()===""||$("tcAdd").value.trim()===""){
+   out.innerHTML="<div class='warn' role='alert'>"+esc(T("حقل فارغ: أدخل عدداً صحيحاً في الحقلين — الفراغ لا يُعامل كصفر.","Empty field: enter an integer in both fields — blank is not treated as zero."))+"</div>";return}
+ let v,add;
+ try{v=BigInt($("tcIn").value.trim());add=BigInt($("tcAdd").value.trim())}
+ catch(e){out.innerHTML="<div class='warn' role='alert'>"+esc(T("أدخل أعداداً صحيحة صالحة.","Enter valid integers."))+"</div>";return}
+ const tc=twosComplement(v,w),tcAdd2=twosComplement(add,w);
+ const signedOf=b=>b>=(1n<<BigInt(w-1))?b-(1n<<BigInt(w)):b;
+ const vStored=signedOf(tc.bits),addStored=signedOf(tcAdd2.bits);
+ const ov=tcAddOverflow(vStored,addStored,w); /* overflow on the wrapped stored values actually shown */
+ const rows=[
+  [T("البتات","Bits"),tc.bitStr],["Hex",tc.hex],
+  [T("القيمة المخزنة فعلياً","Actually stored value"),vStored.toString()],
+  [T("المدى","Range"),tc.min.toString()+" … "+tc.max.toString()],
+  [T("ضمن المدى؟","In range?"),tc.inRange?T("نعم ✓","Yes ✓"):T("لا — يلتف (wrap) إلى "+vStored.toString()+" ⚠","No — wraps to "+vStored.toString()+" ⚠")],
+  [vStored.toString()+" + "+addStored.toString()+T(" (المخزنتان)"," (stored)"),ov.sum.toString()],
+  [T("تجاوز overflow؟","Overflow?"),ov.overflow?T("نعم ⚠ النتيجة الملفوفة: ","Yes ⚠ wrapped result: ")+signedOf(ov.wrapped.bits).toString()+" ("+ov.wrapped.bitStr+")":T("لا ✓","No ✓")]
+ ];
+ out.innerHTML="<div class='kv'>"+rows.map(r=>"<div class='item'><div class='k'>"+esc(r[0])+"</div><div class='v mono'>"+esc(r[1])+"</div></div>").join("")+"</div>";
+ if(announce!==false)log("مكمّل اثنين: "+v.toString()+" بعرض "+w,"Two's complement: "+v.toString()+" at "+w+" bits");
+}
+/* fixed point */
+function doQ(announce){
+ const out=$("qOut"),p=parseDecimal($("qIn").value);
+ if(!p||p.kind!=="finite"){out.innerHTML="<div class='warn' role='alert'>"+esc(T("أدخل قيمة منتهية صالحة.","Enter a valid finite value."))+"</div>";return}
+ let mRaw=parseFloat($("qM").value),nRaw=parseFloat($("qN").value);
+ if(!isFinite(mRaw)||!isFinite(nRaw)){out.innerHTML="<div class='warn' role='alert'>"+esc(T("أدخل m وn عددين صحيحين.","Enter integer m and n."))+"</div>";return}
+ const m=Math.max(0,Math.min(31,Math.round(mRaw))),n=Math.max(0,Math.min(32,Math.round(nRaw)));
+ const adjusted=(m!==mRaw||n!==nRaw);
+ $("qM").value=m;$("qN").value=n; /* reflect rounding/clamping in the fields */
+ let q;
+ try{q=fixedQ(p.r,m,n)}catch(e){out.innerHTML="<div class='warn' role='alert'>"+esc(T("تعذّر الحساب بهذه المعاملات.","Could not compute with these parameters."))+"</div>";return}
+ const rows=[
+  ["Q"+m+"."+n+" ("+q.total+" "+T("بت","bits")+")",q.bitStr],["Hex",q.hex],
+  [T("العدد الصحيح المقيّس (قبل الالتفاف)","Scaled integer (before wrap)"),q.q.toString()],
+  [T("العدد الصحيح المخزن فعلياً","Actually stored integer"),q.qWrapped.toString()],
+  [T("القيمة المخزنة فعلياً (من البتات)","Actually stored value (from bits)"),ratToDecimal(q.stored,40)],
+  [T("الخطأ (المخزن − المدخل)","Error (stored − input)"),ratToSci(q.err,10)],
+  [T("الخطأ المطلق","Absolute error"),ratToSci(rAbs(q.err),10)],
+  [T("المدى","Range"),q.min.toString()+" … "+ratToDecimal(q.max,40)],
+  [T("الدقة (خطوة)","Resolution (step)"),fmtRat(q.resolution)],
+  [T("ضمن المدى؟","In range?"),q.inRange&&!q.overflow?T("نعم ✓","Yes ✓"):T("لا — تجاوز، والقيمة المعروضة هي الملفوفة الفعلية ⚠","No — overflow; the value shown is the actual wrapped one ⚠")]
+ ];
+ out.innerHTML=(adjusted?"<div class='warn'>⚠ "+esc(T("عُدّلت m/n إلى أعداد صحيحة ضمن الحد (m≤31، n≤32) وحُدّث الحقلان: m="+m+"، n="+n+".","m/n adjusted to integers within limits (m≤31, n≤32) and fields updated: m="+m+", n="+n+"."))+"</div>":"")+
+  "<div class='kv'>"+rows.map(r=>"<div class='item'><div class='k'>"+esc(r[0])+"</div><div class='v mono'>"+esc(r[1])+"</div></div>").join("")+"</div>";
+ if(announce!==false)log("نقطة ثابتة Q"+m+"."+n+" للقيمة "+$("qIn").value,"Fixed-point Q"+m+"."+n+" for "+$("qIn").value);
+}
+/* export / copy */
+function download(name,text,type){
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function exportData(){
+ return compareRows().map(r=>({format:r.key,bits:bitsToStr(r.bits,r.f),hex:bitsToHex(r.bits,r.f),
+  exactValue:r.dec.cls==="zero"||!r.dec.value?exactStr(r.dec):ratToDecimal(r.dec.value,1200),
+  classification:r.dec.cls,
+  absError:r.absErr?ratToSci(r.absErr,12):null,
+  relError:r.relErr?ratToSci(r.relErr,12):null,
+  ulp:r.ulp?fmtRat(r.ulp):null}));
+}
+async function copyText(t,ar,en){
+ let ok=false;
+ try{await navigator.clipboard.writeText(t);ok=true}
+ catch(e){
+   try{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";
+     document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove()}catch(e2){}
+ }
+ const msg=ok?(lang==="ar"?ar:en):T("تعذّر النسخ في هذا المتصفح","Copy not available in this browser");
+ $("copyMsg").textContent=(ok?"✓ ":"")+msg;
+ setTimeout(()=>{if($("copyMsg").textContent.includes(msg))$("copyMsg").textContent=""},3000);
+ log(ok?ar:"تعذّر النسخ في هذا المتصفح",ok?en:"Copy not available in this browser");
+}
+/* language */
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ $("langBtn").textContent=lang==="ar"?"English":"العربية";
+ document.querySelectorAll("[data-ar]").forEach(el=>{el.innerHTML=lang==="ar"?el.dataset.ar:el.dataset.en});
+ $("sabIn").placeholder=lang==="ar"?"اسأل صابونة عن المشروع…":"Ask Sabouna about this project…";
+ $("langBtn").setAttribute("aria-label",T("اللغة: العربية — اضغط للتبديل إلى الإنجليزية","Language: English — press to switch to Arabic"));
+ $("dashSection").setAttribute("aria-label",T("لوحة التحكم","Dashboard"));
+ $("fmtPills").setAttribute("aria-label",T("اختيار الصيغة","Choose format"));
+ $("sabBtn").setAttribute("aria-label",T("صابونة AI — افتح المساعد","Sabouna AI — open assistant"));
+ $("sabPanel").setAttribute("aria-label",T("مساعد صابونة AI","Sabouna AI assistant"));
+ $("sabClose").setAttribute("aria-label",T("إغلاق صابونة AI","Close Sabouna AI"));
+ renderPills();renderSamples();renderLog();renderChips();
+ render(); /* always, incl. +0 from hex (curBits===0n, curInput=null) */
+ if($("arithOut").innerHTML)doArith(false);
+ if($("tcOut").innerHTML)doTC(false);
+ if($("qOut").innerHTML)doQ(false);
+}
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";applyLang();save()};
+$("goBtn").onclick=()=>convertFromDecimal();
+$("decIn").addEventListener("keydown",e=>{if(e.key==="Enter")convertFromDecimal()});
+$("decIn").addEventListener("input",()=>{
+ const p=parseDecimal($("decIn").value);
+ if(p){$("decErr").textContent="";$("decIn").removeAttribute("aria-invalid");curInput=p;curBits=encodeParsed(p,fmt());render()}
+ else{$("decErr").textContent=T("⚠ قيمة غير صالحة بعد — النتائج المعروضة للقيمة السابقة.","⚠ Not a valid value yet — shown results are for the previous value.");$("decIn").setAttribute("aria-invalid","true")}
+});
+$("copyBits").onclick=()=>copyText(bitsToStr(curBits,fmt()),"نُسخت البتات","Bits copied");
+$("copyHex").onclick=()=>copyText(bitsToHex(curBits,fmt()),"نُسخ Hex","Hex copied");
+$("nextBtn").onclick=()=>{curBits=nextBitsSafe(curBits,fmt(),1);curInput=null;log("nextUp → "+bitsToHex(curBits,fmt()),"nextUp → "+bitsToHex(curBits,fmt));render()};
+$("prevBtn").onclick=()=>{curBits=nextBitsSafe(curBits,fmt(),-1);curInput=null;log("nextDown → "+bitsToHex(curBits,fmt()),"nextDown → "+bitsToHex(curBits,fmt));render()};
+$("hexBtn").onclick=()=>{
+ const s=$("hexIn").value.trim().replace(/^0x/i,"").replace(/[\s_\-]/g,"");
+ if(!/^[0-9a-fA-F]+$/.test(s)||s.length>fmt().total/4){$("revErr").textContent=T("Hex غير صالح لهذه الصيغة (حتى "+(fmt().total/4)+" خانات).","Invalid hex for this format (up to "+(fmt().total/4)+" digits).");return}
+ $("revErr").textContent="";curBits=BigInt("0x"+s);curInput=null;
+ log("من Hex: "+bitsToHex(curBits,fmt()),"From hex: "+bitsToHex(curBits,fmt));render();
+};
+$("bitsBtn").onclick=()=>{
+ const s=$("bitsIn").value.trim().replace(/^0b/i,"").replace(/[\s_\-]/g,"");
+ if(!/^[01]+$/.test(s)||s.length!==fmt().total){$("revErr").textContent=T("أدخل "+fmt().total+" بتاً بالضبط (0/1).","Enter exactly "+fmt().total+" bits (0/1).");return}
+ $("revErr").textContent="";curBits=BigInt("0b"+s);curInput=null;
+ log("من البتات: "+bitsToHex(curBits,fmt()),"From bits: "+bitsToHex(curBits,fmt));render();
+};
+$("arithBtn").onclick=()=>doArith();
+$("tcBtn").onclick=()=>doTC();
+$("qBtn").onclick=()=>doQ();
+[["hexIn",()=>$("hexBtn").click()],["bitsIn",()=>$("bitsBtn").click()],
+ ["aIn",()=>doArith()],["bIn",()=>doArith()],
+ ["tcIn",()=>doTC()],["tcAdd",()=>doTC()],
+ ["qIn",()=>doQ()],["qM",()=>doQ()],["qN",()=>doQ()]
+].forEach(([id,fn])=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();fn()}}));
+$("expJson").onclick=()=>{download("ieee754-comparison.json",JSON.stringify({input:curInput?{source:"decimal",value:$("decIn").value}:{source:"bits/hex",format:fmtKey,bits:bitsToStr(curBits,fmt()),hex:bitsToHex(curBits,fmt()),exactValue:exactStr(decodeBits(curBits,fmt()))},results:exportData()},null,2),"application/json");log("صُدّرت المقارنة JSON","Comparison exported as JSON")};
+$("expCsv").onclick=()=>{
+ const rows=exportData();
+ const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+ const csv="format,bits,hex,exactValue,classification,absError,relError,ulp\n"+rows.map(r=>[r.format,q(r.bits),r.hex,q(r.exactValue),r.classification,r.absError||"",r.relError||"",r.ulp||""].join(",")).join("\n");
+ download("ieee754-comparison.csv",csv,"text/csv");log("صُدّرت المقارنة CSV","Comparison exported as CSV");
+};
+/* ===== Sabouna AI ===== */
+const sabHistory=[];
+function sabAdd(text,who){
+ const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+ $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;
+}
+const CHIPS=[
+ {ar:"ما هذا المشروع؟",en:"What is this project?"},
+ {ar:"ما قيمتي الحالية وخطؤها؟",en:"What is my current value and error?"},
+ {ar:"لماذا 0.1 غير دقيقة؟",en:"Why is 0.1 inexact?"},
+ {ar:"ما هو ULP؟",en:"What is ULP?"},
+ {ar:"ما الفرق بين الصيغ؟",en:"Difference between formats?"},
+ {ar:"كيف أستخدم المشروع؟",en:"How do I use it?"}
+];
+function renderChips(){
+ $("sabChips").innerHTML=CHIPS.map((c,i)=>"<button class='chip' data-i='"+i+"'>"+esc(lang==="ar"?c.ar:c.en)+"</button>").join("");
+ document.querySelectorAll("#sabChips .chip").forEach(el=>el.onclick=()=>sabAsk(lang==="ar"?CHIPS[+el.dataset.i].ar:CHIPS[+el.dataset.i].en));
+}
+function sabLocal(q){
+ const s=q.toLowerCase(),{dec,ulp,absErr,relErr}=analysis();
+ const has=(...ws)=>ws.some(w=>s.includes(w));
+ /* 1) identity first */
+ if(has("ما اسمك","من أنت","من انت","من صنعك","من صانعك","who are you","your name","who made you","who created you"))
+   return T("أنا صابونة AI، مساعدة هذا المشروع، صنّعني المبرمج مرتضى.","I am Sabouna AI, this project's assistant, made by Programmer Mortada.");
+ /* 2) usage before generic project words: «كيف أستخدم المشروع؟» */
+ if(/(كيف\s+(أستخدم|استخدم|أستعمل)\s+(المشروع|المختبر|هذا|هذه|الأداة)|طريقة\s+استخدام\s+(المشروع|المختبر)|how\s+(do|can)\s+i\s+use\s+(it|this|the\s+(project|lab|tool))|how\s+to\s+use\s+(it|this|the\s+(project|lab|tool)))/.test(s))
+   return T("1) أدخل قيمة عشرية واختر الصيغة. 2) اضغط أي بت لقلبه وشاهد إعادة الحساب (تصبح البتات هي المصدر). 3) راقب لوحة التحكم وجدول المقارنة. 4) جرّب العمليات (1e16+1)، مكمّل اثنين، Q، والبايتات. 5) صدّر المقارنة JSON/CSV أو انسخ البتات.",
+            "1) Enter a decimal and pick a format. 2) Click any bit to flip it and watch everything recompute (bits become the source). 3) Watch the dashboard and comparison table. 4) Try arithmetic (1e16+1), two's complement, Q and bytes. 5) Export the comparison as JSON/CSV or copy the bits.");
+ /* 3) current value (specific, not bare 'error') */
+ if(has("قيمتي","قيمتك الحالية","القيمة الحالية","current value","my value","خطأ قيمتي","error of my"))
+   return T("قيمتك الحالية بصيغة "+fmtKey+": البتات "+bitsToStr(curBits,fmt())+" ("+bitsToHex(curBits,fmt())+")، القيمة الفعلية المخزنة = "+exactStr(dec)+"، التصنيف "+clsLabel(dec.cls)+"، ULP = "+(ulp?fmtRat(ulp):"—")+(absErr?"، خطأ التقريب المطلق = "+ratToSci(absErr,8):"، "+noErrReason(dec))+(relErr?"، النسبي = "+ratToSci(relErr,8):"")+".",
+            "Your current "+fmtKey+" value: bits "+bitsToStr(curBits,fmt())+" ("+bitsToHex(curBits,fmt())+"), exact stored value = "+exactStr(dec)+", class "+dec.cls+", ULP = "+(ulp?fmtRat(ulp):"—")+(absErr?", absolute error = "+ratToSci(absErr,8):", "+noErrReason(dec))+(relErr?", relative = "+ratToSci(relErr,8):"")+".");
+ /* 4) dashboard indicators */
+ if(has("لوحة التحكم","مؤشرات","dashboard","indicators"))
+   return T("لوحة التحكم تعرض قيمتك الحالية وصيغتها و8 مؤشرات محسوبة فعلياً: القيمة المخزنة الفعلية، خطأ التقريب المطلق (غير موقّع، ويكون غير معرّف إذا كان المصدر بتات/Hex بلا مرجع عشري)، ULP، التصنيف، الأس الحقيقي، الدقة بالأرقام العشرية، epsilon، وأكبر قيمة منتهية. وشريط الدقة الأطول يعني خطأ أصغر.",
+            "The dashboard shows your current value and format plus 8 live indicators: exact stored value, absolute rounding error (unsigned; undefined when the source is raw bits/hex with no decimal reference), ULP, classification, true exponent, decimal precision, epsilon, and max finite. A longer accuracy bar means a smaller error.");
+ /* 5) sections */
+ if(has("مكمّل اثنين","مكمل اثنين","two's complement","twos complement","two complement"))
+   return T("مكمّل اثنين يخزّن الأعداد الصحيحة الموقعة: البت الأعلى إشارة، والسالب = قلب البتات + 1. جرّبه في قسمه أسفل: أدخل -42 بعرض 8 بتات، وجرّب 127 + 1 لترى التجاوز والالتفاف إلى -128.",
+            "Two's complement stores signed integers: top bit is the sign, negative = flip bits + 1. Try it in its section: enter -42 at 8 bits, and 127 + 1 to see overflow wrapping to -128.");
+ if(has("نقطة ثابتة","fixed-point","fixed point")||/\bq\d+\.\d+\b/.test(s)||has("صيغة q","q format"))
+   return T("النقطة الثابتة Qm.n: بت إشارة + m بتاً صحيحاً + n كسرياً، والخطوة 2^-n. مثال Q7.8 مداه -128 إلى 127.996 بخطوة 1/256؛ ما خرج عن المدى يلتف، والقيمة المعروضة عندها هي الملفوفة الفعلية من البتات مع خطئها الحقيقي.",
+            "Fixed-point Qm.n: 1 sign bit + m integer + n fraction bits, step 2^-n. Q7.8 spans -128 to 127.996 in steps of 1/256; out-of-range values wrap, and the value shown is then the actual wrapped one from the bits with its real error.");
+ if(has("ترتيب البايتات","endianness","endian","little-endian","big-endian","البايتات"))
+   return T("ترتيب البايتات: Big-endian يضع البايت الأكثر أهمية أولاً (الشبكات)، وLittle-endian يضع الأقل أهمية أولاً (x86/ARM غالباً). قسم البايتات أسفل يعرض بايتات قيمتك الحالية بالترتيبين — نفس البتات معكوسة البايتات فقط.",
+            "Endianness: big-endian stores the most significant byte first (networking); little-endian stores the least significant first (typical x86/ARM). The bytes section shows your current value both ways — same bits, reversed byte order.");
+ if(has("فقدان الدقة","precision loss","إلغاء كارثي","catastrophic cancellation","العمليات الحسابية","arithmetic section"))
+   return T("قسم العمليات يخزّن a وb بالصيغة المختارة، يحسب بدقة كاملة، ثم يقرّب ويقارن: يكشف فقدان الدقة الكامل (1e16+1 في float64 يساوي 1e16)، والإلغاء الكارثي، والتجاوز إلى ∞، والنقصان إلى صفر، والقسمة على صفر (±∞) و0/0 ‏(NaN) حسب IEEE 754.",
+            "The arithmetic section stores a and b in the chosen format, computes exactly, then rounds and compares: it detects total precision loss (1e16+1 in float64 equals 1e16), catastrophic cancellation, overflow to ∞, underflow to zero, division by zero (±∞) and 0/0 (NaN) per IEEE 754.");
+ if(has("nextup","nextdown","القيمة التالية","القيمة السابقة"))
+   return T("nextUp يعطي أصغر قيمة قابلة للتمثيل أكبر من قيمتك، وnextDown أكبر قيمة أصغر منها — خطوة ULP واحدة. بعد استخدامهما تصبح البتات هي المصدر فلا يوجد مرجع عشري لخطأ التقريب.",
+            "nextUp gives the smallest representable value above yours, nextDown the largest below — one ULP step. After using them the bits are the source, so there is no decimal reference for rounding error.");
+ if(has("تصدير","export","csv","json"))
+   return T("زرا التصدير أسفل جدول المقارنة يحفظان الصيغ الأربع (بتات، Hex، قيمة دقيقة كاملة، خطأ، ULP) بصيغة JSON أو CSV. حقل input في JSON يذكر مصدر النتائج صراحة: قيمة عشرية، أو بتات/Hex إن قلبت بتاً أو أدخلت Hex.",
+            "The export buttons under the comparison table save all four formats (bits, hex, full exact value, error, ULP) as JSON or CSV. The JSON input field states the source explicitly: a decimal value, or bits/hex if you flipped a bit or entered hex.");
+ if(has("0.1")&&has("لماذا","غير دقيقة","inexact","why","دقة","exact"))
+   return T("لأن 0.1 في النظام الثنائي كسر دوري لا ينتهي (مثل 1/3 عشرياً)، فلا يمكن تمثيله بعدد منتهٍ من البتات. في float32 يُخزَّن فعلياً 0.100000001490116119384765625 (0x3DCCCCCD) — جرّب عيّنة «0.1 الشهيرة» لترى ذلك محسوباً مباشرة.",
+            "Because 0.1 is a repeating fraction in binary (like 1/3 in decimal), it cannot be represented with finitely many bits. In float32 it is actually stored as 0.100000001490116119384765625 (0x3DCCCCCD) — try the 'Famous 0.1' sample to see it computed live.");
+ if(has("خطأ التقريب","rounding error","ما هو الخطأ","what is error"))
+   return T("خطأ التقريب هو الفرق بين القيمة العشرية المدخلة والقيمة الفعلية المخزنة في البتات، لأن أغلب الكسور العشرية لا تُمثَّل تماماً ثنائياً. المطلق منه غير موقّع، والنسبي = المطلق ÷ |المدخل|، وغالباً يكون بحدود نصف ULP أو أقل. لقيمتك الحالية اسأل: ما قيمتي الحالية وخطؤها؟",
+            "Rounding error is the gap between the decimal you entered and the value actually stored in the bits, since most decimal fractions have no exact binary form. The absolute error is unsigned, the relative is absolute ÷ |input|, and it is usually at most half an ULP. For your current value ask: what is my current value and error?");
+ if(has("ulp"))
+   return T("ULP هي المسافة بين قيمتين متجاورتين قابلتين للتمثيل عند مقياس قيمتك — أصغر خطوة ممكنة هناك. عند قيمتك الحالية ULP = "+(ulp?fmtRat(ulp):"—")+" بصيغة "+fmtKey+". كلما كبرت القيمة كبرت ULP، ولهذا يضيع 1 عند جمعه مع 1e16.",
+            "ULP is the gap between adjacent representable values at your value's magnitude — the smallest possible step there. At your current value ULP = "+(ulp?fmtRat(ulp):"—")+" in "+fmtKey+". ULP grows with magnitude, which is why adding 1 to 1e16 loses it.");
+ if(has("المانتيسا","mantissa"))
+   return T("المانتيسا هي الجزء الكسري المخزن من العدد، مع بت 1 ضمني قبلها للقيم الطبيعية (لذلك دقة float32 نحو 7 أرقام عشرية: 23+1 بتاً). في قيمتك الحالية المانتيسا المخزنة = "+dec.manField.toString(2).padStart(fmt().man,"0")+" والبت الضمني "+dec.implicit+".",
+            "The mantissa is the stored fraction, with an implicit leading 1 for normal values (hence float32 precision ≈7 decimal digits: 23+1 bits). In your current value the stored mantissa is "+dec.manField.toString(2).padStart(fmt().man,"0")+" with implicit bit "+dec.implicit+".");
+ if(has("subnormal","دون طبيعي"))
+   return T("القيم دون الطبيعية (subnormal) تقع بين الصفر وأصغر قيمة طبيعية: حقل الأس صفر ولا توجد 1 ضمنية، فتتدرج الدقة تدريجياً نحو الصفر بدل القفز. أصغر subnormal موجب في "+fmtKey+" = "+fmtRat(minSubnormalRat(fmt()))+".",
+            "Subnormal values sit between zero and the smallest normal: exponent field is zero with no implicit 1, so precision fades gradually to zero. The smallest positive subnormal in "+fmtKey+" is "+fmtRat(minSubnormalRat(fmt()))+".");
+ if(has("epsilon","إبسيلون","ابسيلون"))
+   return T("Epsilon الآلة هي ULP عند 1.0 — الفرق بين 1 وأصغر قيمة أكبر منها. في "+fmtKey+" تساوي "+fmtRat(epsilonRat(fmt()))+".",
+            "Machine epsilon is the ULP at 1.0 — the gap between 1 and the next value above it. In "+fmtKey+" it is "+fmtRat(epsilonRat(fmt()))+".");
+ if(has("الفرق بين الصيغ","difference between formats","الصيغ الأربع","bfloat","float16","float32","float64"))
+   return T("float16: ‏5 بتات أس و10 مانتيسا (مدى صغير، دقة ~3 أرقام). bfloat16: ‏8 أس و7 مانتيسا (مدى float32 نفسه بدقة أقل، شائع في الذكاء الاصطناعي). float32: ‏8/23 (~7 أرقام). float64: ‏11/52 (~15 رقماً). قارنها كلها لقيمتك في جدول المقارنة أسفل لوحة التحكم.",
+            "float16: 5 exponent bits, 10 mantissa (small range, ~3 digits). bfloat16: 8/7 (float32's range, less precision, common in AI). float32: 8/23 (~7 digits). float64: 11/52 (~15 digits). Compare them all for your value in the comparison table.");
+ if(has("ما هذا المشروع","عن المشروع","هذا المشروع","what is this project","about this project","about the project"))
+   return T("هذا مختبر IEEE 754 من المبرمج مرتضى: يحوّل القيم العشرية إلى float16 وbfloat16 وfloat32 وfloat64 ببتاتها الحقيقية، ويعرض القيمة المخزنة الفعلية بدقة كاملة وخطأ التقريب وULP، مع عمليات ومكمّل اثنين ونقطة ثابتة Q وترتيب بايتات — كلها حسابات حقيقية في متصفحك.",
+            "This is Programmer Mortada's IEEE 754 lab: it converts decimals to float16, bfloat16, float32 and float64 with their real bit patterns, shows the exact stored value, rounding error and ULP, plus arithmetic, two's complement, Q fixed-point and endianness — all computed for real in your browser.");
+ return null; /* general questions go to the server, never hijacked */
+}
+let sabBusy=false;
+async function sabAsk(q){
+ q=String(q||"").trim();if(!q)return;
+ if(sabBusy){sabAdd(T("لحظة، ما زلت أعالج سؤالك السابق…","One moment, still working on your previous question…"),"bot");return}
+ sabAdd(q,"me");
+ const local=sabLocal(q);
+ if(local){sabAdd(local,"bot");return} /* local Q&A never enters server history */
+ sabBusy=true;
+ const thinking=sabAdd(T("صابونة تفكّر…","Sabouna is thinking…"),"bot");
+ const ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+ const timer=ctrl?setTimeout(()=>ctrl.abort(),15000):null;
+ try{
+   const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+     method:"POST",headers:{"Content-Type":"application/json"},
+     signal:ctrl?ctrl.signal:undefined,
+     body:JSON.stringify({message:q,project:"ieee754-floating-point-lab",lang:lang,history:sabHistory.slice(-10)})
+   });
+   const data=await res.json().catch(()=>({}));
+   if(res.ok&&data.reply){
+     thinking.textContent=data.reply;
+     sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply});
+   }
+   else thinking.textContent=data.error||T("عذراً، خدمة الإجابات العامة غير متاحة الآن — لكن أسئلة المشروع وبياناتك الحالية أجيب عنها محلياً فوراً.","Sorry, the general-answer service is unavailable right now — but project and current-data questions I answer locally at once.");
+ }catch(e){
+   thinking.textContent=(e&&e.name==="AbortError")
+     ?T("عذراً، تأخرت خدمة الإجابات العامة فأوقفت الانتظار — أسئلة المشروع وبياناتك الحالية تعمل محلياً.","Sorry, the general-answer service timed out — project and current-data questions still work locally.")
+     :T("عذراً، تعذّر الاتصال بخدمة الإجابات العامة الآن — أسئلة المشروع وبياناتك الحالية تعمل محلياً.","Sorry, I could not reach the general-answer service — project and current-data questions still work locally.");
+ }finally{
+   if(timer)clearTimeout(timer);
+   sabBusy=false;
+ }
+}
+$("sabForm").addEventListener("submit",e=>{e.preventDefault();const v=$("sabIn").value;$("sabIn").value="";sabAsk(v)});
+function setSabOpen(open){
+ const panel=$("sabPanel");
+ panel.classList.toggle("open",open);
+ panel.setAttribute("aria-hidden",String(!open));
+ if("inert" in panel)panel.inert=!open;
+ $("sabBtn").setAttribute("aria-expanded",String(open));
+ if(open)$("sabIn").focus();else $("sabBtn").focus();
+}
+$("sabBtn").onclick=()=>setSabOpen(!$("sabPanel").classList.contains("open"));
+$("sabClose").onclick=()=>setSabOpen(false);
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))setSabOpen(false);
+});
+/* eyes follow pointer/touch, incl. a stationary press; respect reduced motion */
+const reducedMotion=()=>typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function moveEyes(x,y){
+ if(reducedMotion())return;
+ const r=$("sabBtn").getBoundingClientRect();
+ const cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const dx=x-cx,dy=y-cy,dist=Math.hypot(dx,dy)||1;
+ const mx=Math.max(-3.5,Math.min(3.5,dx/dist*3.5)),my=Math.max(-4,Math.min(4,dy/dist*4));
+ document.querySelectorAll(".pupil").forEach(p=>p.style.transform="translate("+mx+"px,"+my+"px)");
+}
+addEventListener("pointermove",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("pointerdown",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("touchstart",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+addEventListener("touchmove",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+/* init: restore last state */
+(function init(){
+ let restored=false;
+ try{
+   const st=JSON.parse(localStorage.getItem("ieee754lab")||"null");
+   if(st){
+     if(st.lang==="en"||st.lang==="ar")lang=st.lang;
+     if(FORMATS[st.fmtKey])fmtKey=st.fmtKey;
+     if(st.a)$("aIn").value=st.a;if(st.b)$("bIn").value=st.b;if(st.op)$("opSel").value=st.op;
+     const bitsOk=typeof st.bits==="string"&&/^\d+$/.test(st.bits)&&BigInt(st.bits)<(1n<<BigInt(fmt().total));
+     const decP=st.dec?parseDecimal(st.dec):null;
+     if(bitsOk&&st.hasInput&&decP){
+       $("decIn").value=st.dec;curInput=decP;curBits=BigInt(st.bits);restored=true;
+     }else if(bitsOk&&!st.hasInput){
+       curBits=BigInt(st.bits);curInput=null;restored=true; /* bits/hex source restored as-is */
+     }else if(decP){
+       $("decIn").value=st.dec;curInput=decP;curBits=encodeParsed(decP,fmt());restored=true;
+     }
+   }
+ }catch(e){restored=false}
+ if(!restored){ /* honest default */
+   fmtKey=FORMATS[fmtKey]?fmtKey:"float32";
+   $("decIn").value="0.1";curInput=parseDecimal("0.1");curBits=encodeParsed(curInput,fmt());
+ }
+ applyLang(); /* renders current bits/value, incl. restored bits-only state */
+ doArith(false);doTC(false);doQ(false);
+ log(restored?"استُعيدت آخر حالة محفوظة وحُسبت القيم فعلياً":"بدأ المختبر وحُسبت القيم فعلياً",restored?"Restored your last saved state and computed live values":"Lab started and computed live values");
+ sabAdd(lang==="ar"?"مرحباً! أنا صابونة AI. اسألني عن المشروع أو عن قيمتك الحالية وخطئها.":"Hi! I am Sabouna AI. Ask me about the project or your current value and its error.","bot");
+})();
+</script>
+</body>
+</html>
