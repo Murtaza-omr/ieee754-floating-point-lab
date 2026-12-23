@@ -1,6 +1,6 @@
 # مختبر الفاصلة العائمة IEEE 754 والتمثيل الثنائي | IEEE 754 Floating Point & Binary Lab
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
 
 🔗 المعاينة / Preview: https://murtaza-omr.github.io/ieee754-floating-point-lab/
 
@@ -58,6 +58,6 @@ A fully real, in-browser lab for how computers represent numbers, computed exact
 
 ## التواصل / Contact
 
-- المبرمج مرتضى / Programmer Mortada
+- المطور مرتضى / Developer Mortada
 - إنستغرام / Instagram: [@hd34](https://instagram.com/hd34)
 - هاتف / Phone: [+17633422732](tel:+17633422732) · [+447576061496](tel:+447576061496)

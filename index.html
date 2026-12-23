@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مختبر الفاصلة العائمة IEEE 754 والتمثيل الثنائي | IEEE 754 Floating Point &amp; Binary Lab</title>
-<meta name="description" content="Real IEEE 754 floating point lab: float16, bfloat16, float32, float64, exact values, ULP, rounding error, two's complement, fixed point. By Programmer Mortada.">
+<meta name="description" content="Real IEEE 754 floating point lab: float16, bfloat16, float32, float64, exact values, ULP, rounding error, two's complement, fixed point. By Developer Mortada.">
 <style>
 :root{--bg:#070b16;--panel:rgba(20,28,48,.72);--panel2:rgba(28,38,64,.6);--line:rgba(120,160,255,.22);--txt:#eef3ff;--mut:#9fb0d0;--cyan:#22d3ee;--vio:#a78bfa;--pink:#f472b6;--amber:#fbbf24;--green:#34d399;--red:#ef4444;--r:18px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -106,7 +106,7 @@ h2 svg{transition:transform .35s ease}
 <svg class="heroIcon" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><rect x="14" y="14" width="72" height="72" rx="16" fill="none" stroke="url(#hg)" stroke-width="5"/><circle cx="50" cy="50" r="15" fill="none" stroke="url(#hg)" stroke-width="5" stroke-dasharray="8 6" style="transform-origin:50px 50px;animation:spinSlow 9s linear infinite"/><g stroke="url(#hg)" stroke-width="5" stroke-linecap="round"><path d="M32 4v12M50 4v12M68 4v12M32 84v12M50 84v12M68 84v12M4 32h12M4 50h12M4 68h12M84 32h12M84 50h12M84 68h12"/></g></svg>
 <h1 data-ar="مختبر الفاصلة العائمة IEEE 754 والتمثيل الثنائي" data-en="IEEE 754 Floating Point &amp; Binary Lab">مختبر الفاصلة العائمة IEEE 754 والتمثيل الثنائي</h1>
 <p class="sub" data-ar="حسابات حقيقية دقيقة تماماً في متصفحك: float16 وbfloat16 وfloat32 وfloat64، القيمة المخزنة الفعلية بلا أي تقريب في العرض، خطأ التقريب وULP، العمليات، مكمّل اثنين، النقطة الثابتة Q، وترتيب البايتات." data-en="Exact real computations in your browser: float16, bfloat16, float32 and float64, the true stored value with no display rounding, rounding error and ULP, arithmetic, two's complement, Q fixed-point, and endianness.">حسابات حقيقية دقيقة تماماً في متصفحك: float16 وbfloat16 وfloat32 وfloat64، القيمة المخزنة الفعلية بلا أي تقريب في العرض، خطأ التقريب وULP، العمليات، مكمّل اثنين، النقطة الثابتة Q، وترتيب البايتات.</p>
-<div class="credit" data-ar="المبرمج مرتضى / Programmer Mortada" data-en="Programmer Mortada / المبرمج مرتضى">المبرمج مرتضى / Programmer Mortada</div>
+<div class="credit" data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</div>
 </header>
 
 <section class="card" id="dashSection" aria-label="لوحة التحكم">
@@ -205,7 +205,7 @@ h2 svg{transition:transform .35s ease}
 </section>
 
 <footer>
-<div style="font-weight:900;color:var(--txt)" data-ar="المبرمج مرتضى / Programmer Mortada" data-en="Programmer Mortada / المبرمج مرتضى">المبرمج مرتضى / Programmer Mortada</div>
+<div style="font-weight:900;color:var(--txt)" data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</div>
 <div style="margin-top:8px">
 <span data-ar="إنستغرام:" data-en="Instagram:">إنستغرام:</span> <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a>
 · <span data-ar="هاتف:" data-en="Phone:">هاتف:</span> <a href="tel:+17633422732" class="mono">+17633422732</a>
@@ -884,7 +884,7 @@ function sabLocal(q){
  const has=(...ws)=>ws.some(w=>s.includes(w));
  /* 1) identity first */
  if(has("ما اسمك","من أنت","من انت","من صنعك","من صانعك","who are you","your name","who made you","who created you"))
-   return T("أنا صابونة AI، مساعدة هذا المشروع، صنّعني المبرمج مرتضى.","I am Sabouna AI, this project's assistant, made by Programmer Mortada.");
+   return T("أنا صابونة AI، مساعدة هذا المشروع، صنّعني المطور مرتضى.","I am Sabouna AI, this project's assistant, made by Developer Mortada.");
  /* 2) usage before generic project words: «كيف أستخدم المشروع؟» */
  if(/(كيف\s+(أستخدم|استخدم|أستعمل)\s+(المشروع|المختبر|هذا|هذه|الأداة)|طريقة\s+استخدام\s+(المشروع|المختبر)|how\s+(do|can)\s+i\s+use\s+(it|this|the\s+(project|lab|tool))|how\s+to\s+use\s+(it|this|the\s+(project|lab|tool)))/.test(s))
    return T("1) أدخل قيمة عشرية واختر الصيغة. 2) اضغط أي بت لقلبه وشاهد إعادة الحساب (تصبح البتات هي المصدر). 3) راقب لوحة التحكم وجدول المقارنة. 4) جرّب العمليات (1e16+1)، مكمّل اثنين، Q، والبايتات. 5) صدّر المقارنة JSON/CSV أو انسخ البتات.",
@@ -938,8 +938,8 @@ function sabLocal(q){
    return T("float16: ‏5 بتات أس و10 مانتيسا (مدى صغير، دقة ~3 أرقام). bfloat16: ‏8 أس و7 مانتيسا (مدى float32 نفسه بدقة أقل، شائع في الذكاء الاصطناعي). float32: ‏8/23 (~7 أرقام). float64: ‏11/52 (~15 رقماً). قارنها كلها لقيمتك في جدول المقارنة أسفل لوحة التحكم.",
             "float16: 5 exponent bits, 10 mantissa (small range, ~3 digits). bfloat16: 8/7 (float32's range, less precision, common in AI). float32: 8/23 (~7 digits). float64: 11/52 (~15 digits). Compare them all for your value in the comparison table.");
  if(has("ما هذا المشروع","عن المشروع","هذا المشروع","what is this project","about this project","about the project"))
-   return T("هذا مختبر IEEE 754 من المبرمج مرتضى: يحوّل القيم العشرية إلى float16 وbfloat16 وfloat32 وfloat64 ببتاتها الحقيقية، ويعرض القيمة المخزنة الفعلية بدقة كاملة وخطأ التقريب وULP، مع عمليات ومكمّل اثنين ونقطة ثابتة Q وترتيب بايتات — كلها حسابات حقيقية في متصفحك.",
-            "This is Programmer Mortada's IEEE 754 lab: it converts decimals to float16, bfloat16, float32 and float64 with their real bit patterns, shows the exact stored value, rounding error and ULP, plus arithmetic, two's complement, Q fixed-point and endianness — all computed for real in your browser.");
+   return T("هذا مختبر IEEE 754 من المطور مرتضى: يحوّل القيم العشرية إلى float16 وbfloat16 وfloat32 وfloat64 ببتاتها الحقيقية، ويعرض القيمة المخزنة الفعلية بدقة كاملة وخطأ التقريب وULP، مع عمليات ومكمّل اثنين ونقطة ثابتة Q وترتيب بايتات — كلها حسابات حقيقية في متصفحك.",
+            "This is Developer Mortada's IEEE 754 lab: it converts decimals to float16, bfloat16, float32 and float64 with their real bit patterns, shows the exact stored value, rounding error and ULP, plus arithmetic, two's complement, Q fixed-point and endianness — all computed for real in your browser.");
  return null; /* general questions go to the server, never hijacked */
 }
 let sabBusy=false;
